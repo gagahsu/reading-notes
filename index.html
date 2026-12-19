@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀書筆記</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#22201c;--muted:#6f6a61;--line:#e5ded2;--accent:#14532d}
+@media(prefers-color-scheme:dark){:root{--bg:#171713;--card:#211f1b;--ink:#ece7dd;--muted:#a49c8d;--line:#38342c;--accent:#7fc98f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}
+header{max-width:880px;margin:0 auto;padding:32px 20px 8px}
+h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);font-size:14px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+input[type=search]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;margin:10px 0 18px}
+main{max-width:880px;margin:0 auto;padding:0 20px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.book:hover{border-color:var(--accent)}
+.book .t{font-size:17px;font-weight:700;line-height:1.45}
+.book .a{color:var(--muted);font-size:13px;margin-top:6px}
+.tag{display:inline-block;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 9px;margin-top:10px}
+.meta{color:var(--muted);font-size:12px;margin-top:8px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+article h1{font-size:24px}article h2{font-size:20px;margin-top:1.6em}article h3{font-size:17px;margin-top:1.4em}
+article table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+article th,article td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+article code{background:var(--bg);padding:1px 5px;border-radius:4px}
+article blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:14px;color:var(--muted)}
+article a{color:var(--accent)}
+.back{margin:0 0 14px}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px;margin-bottom:14px;font-size:14px}
+.toc a{color:var(--accent);text-decoration:none}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+footer{max-width:880px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>讀書筆記</h1>
+<div class="sub" id="sub">載入中…</div>
+<nav>
+<button id="tab-books" class="on" onclick="showBooks()">書目</button>
+<button id="tab-sug" onclick="showSuggestions()">後續建議</button>
+</nav>
+<input type="search" id="q" placeholder="搜尋書名、作者或分類…" oninput="renderBooks()">
+</header>
+<main id="main"><div class="empty">載入中…</div></main>
+<footer>筆記為摘要改寫，並標明作者觀點與數據年代。來源多為臺南市立圖書館 HyRead。</footer>
+<script>
+let books=[];
+const main=document.getElementById('main'),q=document.getElementById('q');
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function init(){
+  const d=await (await fetch('books.json')).json();
+  books=d.books;
+  document.getElementById('sub').textContent=`共 ${d.bookCount} 本書・逐章筆記 ${d.totalNoteLines.toLocaleString()} 行・更新於 ${d.exportedAt}`;
+  renderBooks();
+}
+function setTab(which){
+  document.getElementById('tab-books').classList.toggle('on',which==='books');
+  document.getElementById('tab-sug').classList.toggle('on',which==='sug');
+  q.style.display=which==='books'?'':'none';
+}
+function showBooks(){setTab('books');renderBooks();window.scrollTo(0,0)}
+function renderBooks(){
+  const kw=q.value.trim();
+  const list=books.filter(b=>!kw||(b.title+b.author+b.category).includes(kw));
+  main.innerHTML=list.length?'<div class="grid">'+list.map(b=>`
+    <button class="book" onclick="openBook('${encodeURIComponent(b.noteFile)}')">
+      <div class="t">《${esc(b.shortTitle)}》</div>
+      <div class="a">${esc(b.author)}</div>
+      <span class="tag">${esc(b.category)}</span>
+      <div class="meta">${b.completedDate} 完成・筆記 ${b.noteLines} 行</div>
+    </button>`).join('')+'</div>'
+    :'<div class="empty">找不到符合的書</div>';
+}
+async function openMd(path){
+  main.innerHTML='<div class="empty">載入中…</div>';
+  const md=await (await fetch(decodeURIComponent(path))).text();
+  const heads=[...md.matchAll(/^##\s+(.+)$/gm)].map(m=>m[1].trim());
+  const toc=heads.length?'<div class="toc"><strong>章節目錄</strong><br>'+heads.map((h,i)=>`<a href="#sec-${i}">${esc(h)}</a>`).join('・')+'</div>':'';
+  let i=-1;
+  const html=marked.parse(md).replace(/<h2>/g,()=>`<h2 id="sec-${++i}">`);
+  main.innerHTML=`<button class="back" onclick="showBooks()">← 回書目</button>${toc}<article>${html}</article>`;
+  window.scrollTo(0,0);
+}
+function openBook(path){setTab('books');q.style.display='none';openMd(path)}
+function showSuggestions(){setTab('sug');openMd('suggestions.md')}
+init();
+</script>
+</body>
+</html>
