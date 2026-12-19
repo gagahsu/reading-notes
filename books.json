@@ -1,0 +1,147 @@
+{
+  "exportedAt": "2026-12-19",
+  "bookCount": 14,
+  "totalNoteLines": 7280,
+  "books": [
+    {
+      "shortTitle": "活用技術分析寶典",
+      "title": "活用技術分析寶典：從K線、均線到交易高手的養成祕笈",
+      "author": "朱家泓",
+      "category": "投資・技術分析",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀",
+      "noteLines": 616,
+      "noteFile": "notes/活用技術分析寶典-逐章筆記.md"
+    },
+    {
+      "shortTitle": "AI Agent智能工作流",
+      "title": "AI Agent智能工作流：設計與自動化全實戰",
+      "author": "亨利羊（楊皓霖）",
+      "category": "AI・自動化",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 文化部計次借閱（到期 2027-01-02）",
+      "noteLines": 856,
+      "noteFile": "notes/AI-Agent智能工作流-逐章筆記.md"
+    },
+    {
+      "shortTitle": "飆股新手的實戰筆記",
+      "title": "飆股新手的實戰筆記：簡單4步驟，小資也能季賺30%",
+      "author": "陳威良",
+      "category": "投資・選股實戰",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=452418）",
+      "noteLines": 523,
+      "noteFile": "notes/飆股新手的實戰筆記-逐章筆記.md"
+    },
+    {
+      "shortTitle": "致富心態",
+      "title": "致富心態：關於財富、貪婪與幸福的20堂理財課（增訂版）",
+      "author": "摩根．豪瑟",
+      "category": "財富觀念・行為財務",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=484403）",
+      "noteLines": 304,
+      "noteFile": "notes/致富心態-逐章筆記.md"
+    },
+    {
+      "shortTitle": "財富的真相",
+      "title": "財富的真相：財商與財富的32個必修觀念",
+      "author": "李笑來",
+      "category": "財商觀念",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=492513）",
+      "noteLines": 777,
+      "noteFile": "notes/財富的真相-逐章筆記.md"
+    },
+    {
+      "shortTitle": "AI集客力",
+      "title": "AI集客力 FB+IG+Threads+LINE+ChatGPT全效社群行銷術",
+      "author": "鄭苑鳳",
+      "category": "社群行銷",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 借閱（id=511290，到期 2027-01-02）",
+      "noteLines": 227,
+      "noteFile": "notes/AI集客力-逐章筆記.md"
+    },
+    {
+      "shortTitle": "因子投資",
+      "title": "因子投資：聰明操盤者的交易決策理論",
+      "author": "安德魯．貝爾金、賴瑞．斯韋德羅（李瑋譯）",
+      "category": "投資・因子配置",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 借閱（id=495678，到期 2027-01-02）",
+      "noteLines": 369,
+      "noteFile": "notes/因子投資-逐章筆記.md"
+    },
+    {
+      "shortTitle": "持續買進",
+      "title": "持續買進：資料科學家的投資終極解答，存錢及致富的實證方法",
+      "author": "尼克．馬朱利（李芳齡譯）",
+      "category": "理財・儲蓄與長期投資",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=331967）",
+      "noteLines": 343,
+      "noteFile": "notes/持續買進-逐章筆記.md"
+    },
+    {
+      "shortTitle": "蓋洛威教授的人生財富課",
+      "title": "蓋洛威教授的人生財富課",
+      "author": "史考特・蓋洛威（廖建容譯）",
+      "category": "財富觀念・職涯與分散投資",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=452881）",
+      "noteLines": 413,
+      "noteFile": "notes/蓋洛威教授的人生財富課-逐章筆記.md"
+    },
+    {
+      "shortTitle": "一本書讀懂匯率",
+      "title": "一本書讀懂匯率：44個匯率關鍵概念，看懂全球經濟脈動，做對投資理財決策",
+      "author": "盧泳佑、趙慶燁（陳柏蓁譯）",
+      "category": "投資・匯率與總經",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=448736）",
+      "noteLines": 468,
+      "noteFile": "notes/一本書讀懂匯率-逐章筆記.md"
+    },
+    {
+      "shortTitle": "給存股族的ETF實驗筆記",
+      "title": "給存股族的ETF實驗筆記：從金融股、高股息ETF出發，以錢養錢，晉升買房族的完整分享",
+      "author": "小車X存股實驗",
+      "category": "投資・存股與ETF",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=368996）",
+      "noteLines": 424,
+      "noteFile": "notes/給存股族的ETF實驗筆記-逐章筆記.md"
+    },
+    {
+      "shortTitle": "投資的底氣",
+      "title": "投資的底氣：選股策略x心理素質決定你的財富上限",
+      "author": "股市隱者（謝天健）",
+      "category": "投資・選股與心理素質",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=399723）",
+      "noteLines": 495,
+      "noteFile": "notes/投資的底氣-逐章筆記.md"
+    },
+    {
+      "shortTitle": "巨人思維",
+      "title": "巨人思維：沒有捷徑，只有努力，從零開始的股市交易員",
+      "author": "巨人傑",
+      "category": "投資・交易心態與當沖",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=371875）",
+      "noteLines": 465,
+      "noteFile": "notes/巨人思維-逐章筆記.md"
+    },
+    {
+      "shortTitle": "長期買進",
+      "title": "長期買進：財金教授周冠男的42堂自制力投資課",
+      "author": "周冠男",
+      "category": "投資・被動投資與行為財務",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=393842）",
+      "noteLines": 1000,
+      "noteFile": "notes/長期買進-逐章筆記.md"
+    }
+  ]
+}
