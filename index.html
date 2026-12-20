@@ -88,7 +88,7 @@ footer{max-width:1020px;margin:0 auto;padding:0 20px 44px;color:var(--muted);fon
 <input type="search" id="q" placeholder="搜尋書名、作者或分類…" oninput="renderShelf()">
 </header>
 <main id="main"><div class="empty">載入中…</div></main>
-<footer>筆記為摘要改寫，並標明作者觀點與數據年代。來源多為臺南市立圖書館 HyRead。</footer>
+<footer>筆記為摘要改寫，並標明作者觀點與數據年代。書籍來源多為臺南市立圖書館 HyRead，另含 YouTube 影片筆記。</footer>
 <script>
 let books=[];
 const main=document.getElementById('main'),q=document.getElementById('q');
@@ -101,15 +101,15 @@ const SHELVES=[
   titles:['致富心態','財富的真相','蓋洛威教授的人生財富課']},
  {name:'總體經濟與匯率',desc:'看懂資金流與匯率脈動',
   titles:['一本書讀懂匯率']},
- {name:'AI 與社群行銷',desc:'Agent 工作流與集客打法',
-  titles:['AI Agent智能工作流','AI集客力']},
+ {name:'AI 與社群行銷',desc:'Agent 工作流、集客打法與 AI 影片',
+  titles:['AI Agent智能工作流','AI集客力','Muse Video 2 完整攻略']},
 ];
 const COLORS=['#14532d','#1d4e6b','#b3402a','#7a5a17','#5b3a6e','#a13d63','#0f766e','#8a4b12','#2e6f73','#7a3b2e','#4a044e','#33526b','#6b4a1d','#59331f'];
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function init(){
   const d=await (await fetch('books.json')).json();
   books=d.books;
-  document.getElementById('sub').textContent=`共 ${d.bookCount} 本書・逐章筆記 ${d.totalNoteLines.toLocaleString()} 行・更新於 ${d.exportedAt}。點書背開始閱讀`;
+  document.getElementById('sub').textContent=`共 ${d.bookCount} 項筆記（書籍與影片）・筆記 ${d.totalNoteLines.toLocaleString()} 行・更新於 ${d.exportedAt}。點書背開始閱讀`;
   renderShelf();
 }
 function setTab(which){
