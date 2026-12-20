@@ -1,7 +1,7 @@
 {
   "exportedAt": "2026-12-19",
-  "bookCount": 14,
-  "totalNoteLines": 7280,
+  "bookCount": 15,
+  "totalNoteLines": 7656,
   "books": [
     {
       "shortTitle": "活用技術分析寶典",
@@ -142,6 +142,16 @@
       "source": "臺南市立圖書館 HyRead 線上閱讀（id=393842）",
       "noteLines": 1000,
       "noteFile": "notes/長期買進-逐章筆記.md"
+    },
+    {
+      "shortTitle": "股息流",
+      "title": "股息流：跟著 Ryan 爸爸穩健存股，你也可以存破千萬——數學教師的千萬存股策略大公開",
+      "author": "Ryan 爸爸",
+      "category": "投資・存股與股息",
+      "completedDate": "2026-12-19",
+      "source": "臺南市立圖書館 HyRead 文化部計次借閱（id=456519，到期 2027-01-02）",
+      "noteLines": 376,
+      "noteFile": "notes/股息流-逐章筆記.md"
     }
   ]
 }
