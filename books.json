@@ -1,177 +1,427 @@
 {
-  "exportedAt": "2026-12-20",
-  "bookCount": 17,
-  "totalNoteLines": 7973,
-  "books": [
-    {
-      "shortTitle": "活用技術分析寶典",
-      "title": "活用技術分析寶典：從K線、均線到交易高手的養成祕笈",
-      "author": "朱家泓",
-      "category": "投資・技術分析",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀",
-      "noteLines": 616,
-      "noteFile": "notes/活用技術分析寶典-逐章筆記.md"
-    },
-    {
-      "shortTitle": "AI Agent智能工作流",
-      "title": "AI Agent智能工作流：設計與自動化全實戰",
-      "author": "亨利羊（楊皓霖）",
-      "category": "AI・自動化",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 文化部計次借閱（到期 2027-01-02）",
-      "noteLines": 856,
-      "noteFile": "notes/AI-Agent智能工作流-逐章筆記.md"
-    },
-    {
-      "shortTitle": "飆股新手的實戰筆記",
-      "title": "飆股新手的實戰筆記：簡單4步驟，小資也能季賺30%",
-      "author": "陳威良",
-      "category": "投資・選股實戰",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=452418）",
-      "noteLines": 523,
-      "noteFile": "notes/飆股新手的實戰筆記-逐章筆記.md"
-    },
-    {
-      "shortTitle": "致富心態",
-      "title": "致富心態：關於財富、貪婪與幸福的20堂理財課（增訂版）",
-      "author": "摩根．豪瑟",
-      "category": "財富觀念・行為財務",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=484403）",
-      "noteLines": 304,
-      "noteFile": "notes/致富心態-逐章筆記.md"
-    },
-    {
-      "shortTitle": "財富的真相",
-      "title": "財富的真相：財商與財富的32個必修觀念",
-      "author": "李笑來",
-      "category": "財商觀念",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=492513）",
-      "noteLines": 777,
-      "noteFile": "notes/財富的真相-逐章筆記.md"
-    },
-    {
-      "shortTitle": "AI集客力",
-      "title": "AI集客力 FB+IG+Threads+LINE+ChatGPT全效社群行銷術",
-      "author": "鄭苑鳳",
-      "category": "社群行銷",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 借閱（id=511290，到期 2027-01-02）",
-      "noteLines": 227,
-      "noteFile": "notes/AI集客力-逐章筆記.md"
-    },
-    {
-      "shortTitle": "因子投資",
-      "title": "因子投資：聰明操盤者的交易決策理論",
-      "author": "安德魯．貝爾金、賴瑞．斯韋德羅（李瑋譯）",
-      "category": "投資・因子配置",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 借閱（id=495678，到期 2027-01-02）",
-      "noteLines": 369,
-      "noteFile": "notes/因子投資-逐章筆記.md"
-    },
-    {
-      "shortTitle": "持續買進",
-      "title": "持續買進：資料科學家的投資終極解答，存錢及致富的實證方法",
-      "author": "尼克．馬朱利（李芳齡譯）",
-      "category": "理財・儲蓄與長期投資",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=331967）",
-      "noteLines": 343,
-      "noteFile": "notes/持續買進-逐章筆記.md"
-    },
-    {
-      "shortTitle": "蓋洛威教授的人生財富課",
-      "title": "蓋洛威教授的人生財富課",
-      "author": "史考特・蓋洛威（廖建容譯）",
-      "category": "財富觀念・職涯與分散投資",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=452881）",
-      "noteLines": 413,
-      "noteFile": "notes/蓋洛威教授的人生財富課-逐章筆記.md"
-    },
-    {
-      "shortTitle": "一本書讀懂匯率",
-      "title": "一本書讀懂匯率：44個匯率關鍵概念，看懂全球經濟脈動，做對投資理財決策",
-      "author": "盧泳佑、趙慶燁（陳柏蓁譯）",
-      "category": "投資・匯率與總經",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=448736）",
-      "noteLines": 468,
-      "noteFile": "notes/一本書讀懂匯率-逐章筆記.md"
-    },
-    {
-      "shortTitle": "給存股族的ETF實驗筆記",
-      "title": "給存股族的ETF實驗筆記：從金融股、高股息ETF出發，以錢養錢，晉升買房族的完整分享",
-      "author": "小車X存股實驗",
-      "category": "投資・存股與ETF",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=368996）",
-      "noteLines": 424,
-      "noteFile": "notes/給存股族的ETF實驗筆記-逐章筆記.md"
-    },
-    {
-      "shortTitle": "投資的底氣",
-      "title": "投資的底氣：選股策略x心理素質決定你的財富上限",
-      "author": "股市隱者（謝天健）",
-      "category": "投資・選股與心理素質",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=399723）",
-      "noteLines": 495,
-      "noteFile": "notes/投資的底氣-逐章筆記.md"
-    },
-    {
-      "shortTitle": "巨人思維",
-      "title": "巨人思維：沒有捷徑，只有努力，從零開始的股市交易員",
-      "author": "巨人傑",
-      "category": "投資・交易心態與當沖",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=371875）",
-      "noteLines": 465,
-      "noteFile": "notes/巨人思維-逐章筆記.md"
-    },
-    {
-      "shortTitle": "長期買進",
-      "title": "長期買進：財金教授周冠男的42堂自制力投資課",
-      "author": "周冠男",
-      "category": "投資・被動投資與行為財務",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 線上閱讀（id=393842）",
-      "noteLines": 1000,
-      "noteFile": "notes/長期買進-逐章筆記.md"
-    },
-    {
-      "shortTitle": "股息流",
-      "title": "股息流：跟著 Ryan 爸爸穩健存股，你也可以存破千萬——數學教師的千萬存股策略大公開",
-      "author": "Ryan 爸爸",
-      "category": "投資・存股與股息",
-      "completedDate": "2026-12-19",
-      "source": "臺南市立圖書館 HyRead 文化部計次借閱（id=456519，到期 2027-01-02）",
-      "noteLines": 376,
-      "noteFile": "notes/股息流-逐章筆記.md"
-    },
-    {
-      "shortTitle": "Muse Video 2 完整攻略",
-      "title": "Muse Video 2 完整攻略：給我12分鐘，讓你完全搞懂 Meta AI 影片生成模型 Muse Video 2 是什麼、怎麼用！",
-      "author": "科技兔（Eason）",
-      "category": "AI・影片生成",
-      "completedDate": "2026-12-20",
-      "source": "YouTube 影片（2026-12-19 發布）https://www.youtube.com/watch?v=S2zprmrzxXs",
-      "noteLines": 122,
-      "noteFile": "notes/Muse-Video-2完整攻略-影片筆記.md"
-    },
-    {
-      "shortTitle": "Notion自訂區塊教學",
-      "title": "【新功能！自訂區塊教學】這居然是 Notion？用 AI 打造付費軟體般的管理介面",
-      "author": "社畜倫森",
-      "category": "AI・生產力工具",
-      "completedDate": "2026-12-20",
-      "source": "YouTube 影片（2026-12-18 發布）https://youtu.be/6jWD43G4T0I",
-      "noteLines": 195,
-      "noteFile": "notes/Notion自訂區塊教學-影片筆記.md"
-    }
-  ]
+ "exportedAt": "2026-12-20",
+ "bookCount": 42,
+ "totalNoteLines": 9362,
+ "books": [
+  {
+   "shortTitle": "活用技術分析寶典",
+   "title": "活用技術分析寶典：從K線、均線到交易高手的養成祕笈",
+   "author": "朱家泓",
+   "category": "投資・技術分析",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀",
+   "noteLines": 616,
+   "noteFile": "notes/活用技術分析寶典-逐章筆記.md"
+  },
+  {
+   "shortTitle": "AI Agent智能工作流",
+   "title": "AI Agent智能工作流：設計與自動化全實戰",
+   "author": "亨利羊（楊皓霖）",
+   "category": "AI・自動化",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 文化部計次借閱（到期 2027-01-02）",
+   "noteLines": 856,
+   "noteFile": "notes/AI-Agent智能工作流-逐章筆記.md"
+  },
+  {
+   "shortTitle": "飆股新手的實戰筆記",
+   "title": "飆股新手的實戰筆記：簡單4步驟，小資也能季賺30%",
+   "author": "陳威良",
+   "category": "投資・選股實戰",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=452418）",
+   "noteLines": 523,
+   "noteFile": "notes/飆股新手的實戰筆記-逐章筆記.md"
+  },
+  {
+   "shortTitle": "致富心態",
+   "title": "致富心態：關於財富、貪婪與幸福的20堂理財課（增訂版）",
+   "author": "摩根．豪瑟",
+   "category": "財富觀念・行為財務",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=484403）",
+   "noteLines": 304,
+   "noteFile": "notes/致富心態-逐章筆記.md"
+  },
+  {
+   "shortTitle": "財富的真相",
+   "title": "財富的真相：財商與財富的32個必修觀念",
+   "author": "李笑來",
+   "category": "財商觀念",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=492513）",
+   "noteLines": 777,
+   "noteFile": "notes/財富的真相-逐章筆記.md"
+  },
+  {
+   "shortTitle": "AI集客力",
+   "title": "AI集客力 FB+IG+Threads+LINE+ChatGPT全效社群行銷術",
+   "author": "鄭苑鳳",
+   "category": "社群行銷",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 借閱（id=511290，到期 2027-01-02）",
+   "noteLines": 227,
+   "noteFile": "notes/AI集客力-逐章筆記.md"
+  },
+  {
+   "shortTitle": "因子投資",
+   "title": "因子投資：聰明操盤者的交易決策理論",
+   "author": "安德魯．貝爾金、賴瑞．斯韋德羅（李瑋譯）",
+   "category": "投資・因子配置",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 借閱（id=495678，到期 2027-01-02）",
+   "noteLines": 369,
+   "noteFile": "notes/因子投資-逐章筆記.md"
+  },
+  {
+   "shortTitle": "持續買進",
+   "title": "持續買進：資料科學家的投資終極解答，存錢及致富的實證方法",
+   "author": "尼克．馬朱利（李芳齡譯）",
+   "category": "理財・儲蓄與長期投資",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=331967）",
+   "noteLines": 343,
+   "noteFile": "notes/持續買進-逐章筆記.md"
+  },
+  {
+   "shortTitle": "蓋洛威教授的人生財富課",
+   "title": "蓋洛威教授的人生財富課",
+   "author": "史考特・蓋洛威（廖建容譯）",
+   "category": "財富觀念・職涯與分散投資",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=452881）",
+   "noteLines": 413,
+   "noteFile": "notes/蓋洛威教授的人生財富課-逐章筆記.md"
+  },
+  {
+   "shortTitle": "一本書讀懂匯率",
+   "title": "一本書讀懂匯率：44個匯率關鍵概念，看懂全球經濟脈動，做對投資理財決策",
+   "author": "盧泳佑、趙慶燁（陳柏蓁譯）",
+   "category": "投資・匯率與總經",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=448736）",
+   "noteLines": 468,
+   "noteFile": "notes/一本書讀懂匯率-逐章筆記.md"
+  },
+  {
+   "shortTitle": "給存股族的ETF實驗筆記",
+   "title": "給存股族的ETF實驗筆記：從金融股、高股息ETF出發，以錢養錢，晉升買房族的完整分享",
+   "author": "小車X存股實驗",
+   "category": "投資・存股與ETF",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=368996）",
+   "noteLines": 424,
+   "noteFile": "notes/給存股族的ETF實驗筆記-逐章筆記.md"
+  },
+  {
+   "shortTitle": "投資的底氣",
+   "title": "投資的底氣：選股策略x心理素質決定你的財富上限",
+   "author": "股市隱者（謝天健）",
+   "category": "投資・選股與心理素質",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=399723）",
+   "noteLines": 495,
+   "noteFile": "notes/投資的底氣-逐章筆記.md"
+  },
+  {
+   "shortTitle": "巨人思維",
+   "title": "巨人思維：沒有捷徑，只有努力，從零開始的股市交易員",
+   "author": "巨人傑",
+   "category": "投資・交易心態與當沖",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=371875）",
+   "noteLines": 465,
+   "noteFile": "notes/巨人思維-逐章筆記.md"
+  },
+  {
+   "shortTitle": "長期買進",
+   "title": "長期買進：財金教授周冠男的42堂自制力投資課",
+   "author": "周冠男",
+   "category": "投資・被動投資與行為財務",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 線上閱讀（id=393842）",
+   "noteLines": 1000,
+   "noteFile": "notes/長期買進-逐章筆記.md"
+  },
+  {
+   "shortTitle": "股息流",
+   "title": "股息流：跟著 Ryan 爸爸穩健存股，你也可以存破千萬——數學教師的千萬存股策略大公開",
+   "author": "Ryan 爸爸",
+   "category": "投資・存股與股息",
+   "completedDate": "2026-12-19",
+   "source": "臺南市立圖書館 HyRead 文化部計次借閱（id=456519，到期 2027-01-02）",
+   "noteLines": 376,
+   "noteFile": "notes/股息流-逐章筆記.md"
+  },
+  {
+   "shortTitle": "Muse Video 2 完整攻略",
+   "title": "Muse Video 2 完整攻略：給我12分鐘，讓你完全搞懂 Meta AI 影片生成模型 Muse Video 2 是什麼、怎麼用！",
+   "author": "科技兔（Eason）",
+   "category": "AI・影片生成",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 影片（2026-12-19 發布）https://www.youtube.com/watch?v=S2zprmrzxXs",
+   "noteLines": 122,
+   "noteFile": "notes/Muse-Video-2完整攻略-影片筆記.md"
+  },
+  {
+   "shortTitle": "Notion自訂區塊教學",
+   "title": "【新功能！自訂區塊教學】這居然是 Notion？用 AI 打造付費軟體般的管理介面",
+   "author": "社畜倫森",
+   "category": "AI・生產力工具",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 影片（2026-12-18 發布）https://youtu.be/6jWD43G4T0I",
+   "noteLines": 195,
+   "noteFile": "notes/Notion自訂區塊教學-影片筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.234 太空散熱",
+   "title": "《產經希引力》EP.234 太空散熱",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・電源與散熱",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.234（2026-12-18）https://www.youtube.com/watch?v=eSum-2oBB10",
+   "noteLines": 62,
+   "noteFile": "notes/EP234-太空散熱-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.233 太空資料中心",
+   "title": "《產經希引力》EP.233 太空資料中心",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・太空與低軌衛星",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.233（2026-12-11）https://www.youtube.com/watch?v=XK54isKEPjo",
+   "noteLines": 64,
+   "noteFile": "notes/EP233-太空資料中心-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.232 CoPoS面板級封裝",
+   "title": "《產經希引力》EP.232 CoPoS面板級封裝",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.232（2026-12-04）https://www.youtube.com/watch?v=BzBjDXQ-nMw",
+   "noteLines": 54,
+   "noteFile": "notes/EP232-CoPoS面板級封裝-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.231 玻纖布搶料",
+   "title": "《產經希引力》EP.231 玻纖布搶料",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・PCB與高速材料",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.231（2026-11-27）https://www.youtube.com/watch?v=1K_K-8AnLK4",
+   "noteLines": 56,
+   "noteFile": "notes/EP231-玻纖布搶料-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.230 光互連與ELSFP",
+   "title": "《產經希引力》EP.230 光互連與ELSFP",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.230（2026-11-20）https://www.youtube.com/watch?v=J9IuOdq4CXQ",
+   "noteLines": 56,
+   "noteFile": "notes/EP230-光互連與ELSFP-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.229 光模組PCB",
+   "title": "《產經希引力》EP.229 光模組PCB",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.229（2026-11-13）https://www.youtube.com/watch?v=MCA5etbq7v8",
+   "noteLines": 51,
+   "noteFile": "notes/EP229-光模組PCB-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.228 TFLN與矽光子",
+   "title": "《產經希引力》EP.228 TFLN與矽光子",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.228（2026-11-06）https://www.youtube.com/watch?v=DtKOnVKOotU",
+   "noteLines": 48,
+   "noteFile": "notes/EP228-TFLN與矽光子-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.227 CPO測試設備",
+   "title": "《產經希引力》EP.227 CPO測試設備",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.227（2026-10-30）https://www.youtube.com/watch?v=zJeb9BptTNM",
+   "noteLines": 56,
+   "noteFile": "notes/EP227-CPO測試設備-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.226 PCB層數與材料",
+   "title": "《產經希引力》EP.226 PCB層數與材料",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・PCB與高速材料",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.226（2026-10-23）https://www.youtube.com/watch?v=miP5ZdMD3Dk",
+   "noteLines": 57,
+   "noteFile": "notes/EP226-PCB層數與材料-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.225 ASIC與GPU推論",
+   "title": "《產經希引力》EP.225 ASIC與GPU推論",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・ASIC與IC設計",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.225（2026-10-16）https://www.youtube.com/watch?v=ggodu5Mn4hs",
+   "noteLines": 56,
+   "noteFile": "notes/EP225-ASIC與GPU推論-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.224 MicroLED與玻璃基板CPO",
+   "title": "《產經希引力》EP.224 MicroLED與玻璃基板CPO",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.224（2026-10-09）https://www.youtube.com/watch?v=Ci1z16_B4oY",
+   "noteLines": 59,
+   "noteFile": "notes/EP224-MicroLED與玻璃基板CPO-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.223 垂直供電與雙面水冷",
+   "title": "《產經希引力》EP.223 垂直供電與雙面水冷",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・電源與散熱",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.223（2026-10-02）https://www.youtube.com/watch?v=dCAWtNro0LI",
+   "noteLines": 53,
+   "noteFile": "notes/EP223-垂直供電與雙面水冷-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.222 CoPoS與FOPLP",
+   "title": "《產經希引力》EP.222 CoPoS與FOPLP",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.222（2026-09-25）https://www.youtube.com/watch?v=ukf6Fgmgze4",
+   "noteLines": 63,
+   "noteFile": "notes/EP222-CoPoS與FOPLP-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.221 FAU與光學中介層",
+   "title": "《產經希引力》EP.221 FAU與光學中介層",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.221（2026-09-18）https://www.youtube.com/watch?v=6iq6TyUQNRY",
+   "noteLines": 57,
+   "noteFile": "notes/EP221-FAU與光學中介層-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.220 被動元件鎖單",
+   "title": "《產經希引力》EP.220 被動元件鎖單",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・AI伺服器與零組件",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.220（2026-09-11）https://www.youtube.com/watch?v=N6R9BienK7Y",
+   "noteLines": 53,
+   "noteFile": "notes/EP220-被動元件鎖單-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.219 PTFE材料",
+   "title": "《產經希引力》EP.219 PTFE材料",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・PCB與高速材料",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.219（2026-09-04）https://www.youtube.com/watch?v=FsNvVVYww9k",
+   "noteLines": 48,
+   "noteFile": "notes/EP219-PTFE材料-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.218 磷化銦缺料",
+   "title": "《產經希引力》EP.218 磷化銦缺料",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.218（2026-08-28）https://www.youtube.com/watch?v=pFiXjaAs-og",
+   "noteLines": 53,
+   "noteFile": "notes/EP218-磷化銦缺料-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.217 AI電源與光寶科",
+   "title": "《產經希引力》EP.217 AI電源與光寶科",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・電源與散熱",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.217（2026-08-21）https://www.youtube.com/watch?v=XGkfB1cpayI",
+   "noteLines": 53,
+   "noteFile": "notes/EP217-AI電源與光寶科-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.216 CDU散熱",
+   "title": "《產經希引力》EP.216 CDU散熱",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・電源與散熱",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.216（2026-08-14）https://www.youtube.com/watch?v=BMV7fC2oX-Q",
+   "noteLines": 50,
+   "noteFile": "notes/EP216-CDU散熱-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.215 AI機櫃",
+   "title": "《產經希引力》EP.215 AI機櫃",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・AI伺服器與零組件",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.215（2026-08-07）https://www.youtube.com/watch?v=6vaL7iidREU",
+   "noteLines": 51,
+   "noteFile": "notes/EP215-AI機櫃-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.214 鴻海工業電腦",
+   "title": "《產經希引力》EP.214 鴻海工業電腦",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・AI伺服器與零組件",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.214（2026-07-31）https://www.youtube.com/watch?v=D6T9S6RtOJU",
+   "noteLines": 56,
+   "noteFile": "notes/EP214-鴻海工業電腦-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.213 台積電封裝設備",
+   "title": "《產經希引力》EP.213 台積電封裝設備",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.213（2026-07-17）https://www.youtube.com/watch?v=gW1TTiGK530",
+   "noteLines": 58,
+   "noteFile": "notes/EP213-台積電封裝設備-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.212 AI記憶體與IC設計",
+   "title": "《產經希引力》EP.212 AI記憶體與IC設計",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・ASIC與IC設計",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.212（2026-07-10）https://www.youtube.com/watch?v=6Lh01z0Edms",
+   "noteLines": 61,
+   "noteFile": "notes/EP212-AI記憶體與IC設計-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.211 玻璃基板與ABF載板",
+   "title": "《產經希引力》EP.211 玻璃基板與ABF載板",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.211（2026-07-03）https://www.youtube.com/watch?v=YAmtKDzDE1w",
+   "noteLines": 56,
+   "noteFile": "notes/EP211-玻璃基板與ABF載板-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.210 800V與HVDC",
+   "title": "《產經希引力》EP.210 800V與HVDC",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・電源與散熱",
+   "completedDate": "2026-12-20",
+   "source": "YouTube 財經希引力《產經希引力》EP.210（2026-06-26）https://www.youtube.com/watch?v=pd0UZLH9Py0",
+   "noteLines": 58,
+   "noteFile": "notes/EP210-800V與HVDC-筆記.md"
+  }
+ ]
 }
