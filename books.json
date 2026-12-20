@@ -1,7 +1,7 @@
 {
   "exportedAt": "2026-12-20",
-  "bookCount": 16,
-  "totalNoteLines": 7778,
+  "bookCount": 17,
+  "totalNoteLines": 7973,
   "books": [
     {
       "shortTitle": "活用技術分析寶典",
@@ -162,6 +162,16 @@
       "source": "YouTube 影片（2026-12-19 發布）https://www.youtube.com/watch?v=S2zprmrzxXs",
       "noteLines": 122,
       "noteFile": "notes/Muse-Video-2完整攻略-影片筆記.md"
+    },
+    {
+      "shortTitle": "Notion自訂區塊教學",
+      "title": "【新功能！自訂區塊教學】這居然是 Notion？用 AI 打造付費軟體般的管理介面",
+      "author": "社畜倫森",
+      "category": "AI・生產力工具",
+      "completedDate": "2026-12-20",
+      "source": "YouTube 影片（2026-12-18 發布）https://youtu.be/6jWD43G4T0I",
+      "noteLines": 195,
+      "noteFile": "notes/Notion自訂區塊教學-影片筆記.md"
     }
   ]
 }
