@@ -60,3 +60,17 @@
 - `notes/`：每本書的逐章筆記全文（Markdown）
 - `books.json`：書目資料（作者、分類、來源、完成日期）
 - `suggestions.md`：後續建議事項與狀態
+- `index.html`：網站「深夜書房」（Three.js），書在書櫃上、《產經希引力》各集在書桌的科技島上，點擊後於右側抽屜閱讀
+- `assets/`：Blender 產出的 3D 場景 `study.glb`、烘焙木紋貼圖、Cycles 渲染的載入海報
+- `tools/build_scene.py`：Blender 建模腳本，重新產生 `assets/` 的全部檔案
+
+## 網站與 3D 場景
+
+場景由 `tools/build_scene.py` 以 Blender 程序化建模：書櫃、書桌、檯燈、窗外月夜與桌上的科技島（7 個分區、25 支集數旗標）。木紋與地板以 Cycles 烘焙成貼圖，匯出 GLB 給 Three.js 即時呈現；書脊文字在瀏覽器端以 Canvas 繪製。新增書籍後更新 `books.json`，並在腳本的 `GROUPS`（書）或 `ZONE_EPS`（集數）加入名稱，再重新產生：
+
+```bash
+pip install bpy        # Blender 5.x 的 Python 模組；或用 blender -b -P tools/build_scene.py
+python tools/build_scene.py
+```
+
+網址可直接連到視角或筆記，例如 `#/shelf`、`#/island`、`#/chain`、`#/list`、`#/note/notes/致富心態-逐章筆記.md`。
