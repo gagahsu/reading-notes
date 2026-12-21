@@ -1,7 +1,7 @@
 {
- "exportedAt": "2026-12-20",
- "bookCount": 42,
- "totalNoteLines": 9362,
+ "exportedAt": "2026-12-21",
+ "bookCount": 62,
+ "totalNoteLines": 10625,
  "books": [
   {
    "shortTitle": "活用技術分析寶典",
@@ -172,6 +172,16 @@
    "source": "YouTube 影片（2026-12-18 發布）https://youtu.be/6jWD43G4T0I",
    "noteLines": 195,
    "noteFile": "notes/Notion自訂區塊教學-影片筆記.md"
+  },
+  {
+   "shortTitle": "Google Lyria 4 完整攻略",
+   "title": "【AI教學】Google Lyria 4 完整攻略：打一句話，AI 幫你做歌、改歌詞、換音樂曲風！",
+   "author": "科技兔（Eason）",
+   "category": "AI・音樂生成",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 影片（2026-12-20 發布）https://www.youtube.com/watch?v=NNoVA-SJcPQ",
+   "noteLines": 118,
+   "noteFile": "notes/Google-Lyria-4完整攻略-影片筆記.md"
   },
   {
    "shortTitle": "《產經希引力》EP.234 太空散熱",
@@ -422,6 +432,196 @@
    "source": "YouTube 財經希引力《產經希引力》EP.210（2026-06-26）https://www.youtube.com/watch?v=pd0UZLH9Py0",
    "noteLines": 58,
    "noteFile": "notes/EP210-800V與HVDC-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.208 CPO與1.6T卡關",
+   "title": "《產經希引力》EP.208 CPO與1.6T卡關",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.208（2026-06-12）https://www.youtube.com/watch?v=b99WCPof1v0",
+   "noteLines": 88,
+   "noteFile": "notes/EP208-CPO與1.6T卡關-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.207 鴻勁AI晶片成品測試",
+   "title": "《產經希引力》EP.207 鴻勁AI晶片成品測試",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・半導體測試設備",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.207（2026-06-05）https://www.youtube.com/watch?v=EW4bAIROcAE",
+   "noteLines": 55,
+   "noteFile": "notes/EP207-鴻勁AI晶片成品測試-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.206 台積電設備封殺Intel",
+   "title": "《產經希引力》EP.206 台積電設備封殺Intel",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.206（2026-05-22）https://www.youtube.com/watch?v=s7f5fyGofvA",
+   "noteLines": 62,
+   "noteFile": "notes/EP206-台積電設備封殺Intel-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.205 聯發科EMIB先進封裝",
+   "title": "《產經希引力》EP.205 聯發科EMIB先進封裝",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.205（2026-05-15）https://www.youtube.com/watch?v=qneNaRa-b8c",
+   "noteLines": 61,
+   "noteFile": "notes/EP205-聯發科EMIB先進封裝-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.204 聯發科AI秘密武器",
+   "title": "《產經希引力》EP.204 聯發科AI秘密武器",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・ASIC與IC設計",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.204（2026-05-08）https://www.youtube.com/watch?v=JJPQFZxT8eY",
+   "noteLines": 58,
+   "noteFile": "notes/EP204-聯發科AI秘密武器-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.203 太空AI與車聯網",
+   "title": "《產經希引力》EP.203 太空AI與車聯網",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・太空與低軌衛星",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.203（2026-05-01）https://www.youtube.com/watch?v=vllWuQ8L2dM",
+   "noteLines": 57,
+   "noteFile": "notes/EP203-太空AI與車聯網-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.202 台版AAOI光通訊",
+   "title": "《產經希引力》EP.202 台版AAOI光通訊",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.202（2026-04-24）https://www.youtube.com/watch?v=opKcDxIx4VQ",
+   "noteLines": 56,
+   "noteFile": "notes/EP202-台版AAOI光通訊-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.201 低軌衛星第二梯隊",
+   "title": "《產經希引力》EP.201 低軌衛星第二梯隊",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・太空與低軌衛星",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.201（2026-04-17）https://www.youtube.com/watch?v=iuNNR4GyJEY",
+   "noteLines": 58,
+   "noteFile": "notes/EP201-低軌衛星第二梯隊-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.199 光通訊連虧翻身",
+   "title": "《產經希引力》EP.199 光通訊連虧翻身",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.199（2026-04-03）https://www.youtube.com/watch?v=C9GxyfYuruc",
+   "noteLines": 57,
+   "noteFile": "notes/EP199-光通訊連虧翻身-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.198 環宇KY連虧翻身",
+   "title": "《產經希引力》EP.198 環宇KY連虧翻身",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.198（2026-03-27）https://www.youtube.com/watch?v=zqU7nFH4dyA",
+   "noteLines": 60,
+   "noteFile": "notes/EP198-環宇KY連虧翻身-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.197 光纖廠與輝達CPO",
+   "title": "《產經希引力》EP.197 光纖廠與輝達CPO",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・光通訊與CPO",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.197（2026-03-20）https://www.youtube.com/watch?v=XW3edSO4X74",
+   "noteLines": 60,
+   "noteFile": "notes/EP197-光纖廠與輝達CPO-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.196 半導體特化全攻略",
+   "title": "《產經希引力》EP.196 半導體特化全攻略",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・半導體特化",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.196（2026-03-06）https://www.youtube.com/watch?v=yr2aE01FiuU",
+   "noteLines": 72,
+   "noteFile": "notes/EP196-半導體特化全攻略-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.195 特化壓箱寶",
+   "title": "《產經希引力》EP.195 特化壓箱寶",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・半導體特化",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.195（2026-02-13）https://www.youtube.com/watch?v=n6I2vFy8sRo",
+   "noteLines": 55,
+   "noteFile": "notes/EP195-特化壓箱寶-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.194 AI缺電與電力股",
+   "title": "《產經希引力》EP.194 AI缺電與電力股",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・電源與散熱",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.194（2026-02-06）https://www.youtube.com/watch?v=rmFubN0gAjU",
+   "noteLines": 67,
+   "noteFile": "notes/EP194-AI缺電與電力股-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.193 特化黃金轉折",
+   "title": "《產經希引力》EP.193 特化黃金轉折",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・半導體特化",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.193（2026-01-30）https://www.youtube.com/watch?v=ss2gx9AlUao",
+   "noteLines": 54,
+   "noteFile": "notes/EP193-特化黃金轉折-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.192 CoWoS由圓轉方",
+   "title": "《產經希引力》EP.192 CoWoS由圓轉方",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・先進封裝與載板",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.192（2026-01-23）https://www.youtube.com/watch?v=hb877VU_-gc",
+   "noteLines": 57,
+   "noteFile": "notes/EP192-CoWoS由圓轉方-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.191 特化潛力黑馬",
+   "title": "《產經希引力》EP.191 特化潛力黑馬",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・半導體特化",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.191（2026-01-16）https://www.youtube.com/watch?v=DuBVw1Ejgfo",
+   "noteLines": 54,
+   "noteFile": "notes/EP191-特化潛力黑馬-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.190 低軌衛星黑馬",
+   "title": "《產經希引力》EP.190 低軌衛星黑馬",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・太空與低軌衛星",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.190（2026-01-09）https://www.youtube.com/watch?v=whWHiOYiUek",
+   "noteLines": 53,
+   "noteFile": "notes/EP190-低軌衛星黑馬-筆記.md"
+  },
+  {
+   "shortTitle": "《產經希引力》EP.189 軍工生技高股息預言",
+   "title": "《產經希引力》EP.189 軍工生技高股息預言",
+   "author": "財經希引力（劉姸希）",
+   "category": "產業・軍工生技與高股息",
+   "completedDate": "2026-12-21",
+   "source": "YouTube 財經希引力《產經希引力》EP.189（2026-01-02）https://www.youtube.com/watch?v=NCw3xjwe2Ko",
+   "noteLines": 61,
+   "noteFile": "notes/EP189-軍工生技高股息預言-筆記.md"
   }
  ]
 }

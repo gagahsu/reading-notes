@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>深夜書房・讀書筆記</title>
-<meta name="description" content="個人讀書筆記：17 本書與影片放在旋轉書塔上、《產經希引力》25 集放在書桌的全息科技島上。Blender 建模、Three.js 呈現。">
+<meta name="description" content="個人讀書筆記：18 本書與影片放在旋轉書塔上、《產經希引力》44 集放在書桌的全息科技島上。Blender 建模、Three.js 呈現。">
 <meta property="og:image" content="assets/poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -379,6 +379,7 @@ function insightsOf(md,isEp){
   // 逐行掃描：章節＝最近的 h2/h3（不含「核心觀念」這類小標），抓該章的核心觀念／主旨／核心結論／產業趨勢論點
   const LABEL=/^(核心(觀念|概念|主張|重點|結論|命題)|限制與提醒|書中經驗|主旨|判斷邏輯|操作規則|圖表判讀|注意事項|可執行|主要論點|重要例子|觀點與限制|術語|方法|例子)/;
   const SKIP=/目錄|推薦|致謝|注釋|彩蛋|各界|版權|閱讀(資訊|進度)|書籍資訊|出版|提及公司|關鍵數據|風險|一句話結論|分段筆記|逐章筆記/;
+  const GEN=/^(節目(觀點|背景|解讀|說法|回顧|歸納)?|背景|開場(定調|邏輯)?|路線分歧|股價波動|總論)$/,DISC=/^以下(均)?為|^本筆記/;
   const split=t=>{t=plain(t);const m=t.match(/^\*?\*?(.{2,26}?)\*?\*?[：:]\s*(.+)$/)||t.match(/^(.{6,24}?)[，；。]\s*(.+)$/);
     return m?{t:m[1],d:m[2]}:{t:clip(t,22),d:t}};
   const out=[],used=new Set(),firsts=[];let hi=-1,chap=null,inList=null,pending=false;
@@ -387,11 +388,16 @@ function insightsOf(md,isEp){
     const h=line.match(/^(#{2,4})\s+(.+)/);
     if(h){const lv=h[1].length,txt=plain(h[2]);if(lv<=3)hi++;
       if(LABEL.test(txt)&&!(lv===2&&/核心結論|核心論點/.test(txt))){pending=/^(核心|主旨)/.test(txt);continue}
-      if(lv<=3){chap={id:'sec-'+hi,title:txt.replace(/^(第\s*[\d一二三四五六七八九十百]+\s*[章課堂講部篇節]|Part\s*\d+|PART\s*\d+)\s*[：:、　 ]?\s*/,'').replace(/^.*?[／/]\s*/,'').replace(/[〈〉《》]/g,'').slice(0,26)||txt,first:null,skip:SKIP.test(txt),list:/產業趨勢論點|核心結論|核心論點/.test(txt)};pending=false}
+      if(lv<=3){const parent=lv===3&&chap&&(chap.list&&chap.lv===2||chap.sub);
+        chap={id:'sec-'+hi,lv,title:txt.replace(/^(第\s*[\d一二三四五六七八九十百]+\s*[章課堂講部篇節]|Part\s*\d+|PART\s*\d+)\s*[：:、　 ]?\s*/,'').replace(/^.*?[／/]\s*/,'').replace(/[〈〉《》]/g,'').slice(0,26)||txt,first:null,skip:SKIP.test(txt),list:/產業趨勢論點|核心結論|核心論點/.test(txt)};
+        if(parent){chap.list=false;chap.sub=true;chap.title=chap.title.replace(/^[一二三四五六七八九十\d]+[、.．]\s*/,'')}pending=false}
       continue}
     if(!chap||chap.skip)continue;
-    if(chap.list){const m=line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)/);
-      if(m&&out.length<4){const x=split(m[1]);out.push({t:x.t,d:x.d,id:chap.id})}continue}
+    if(chap.list||chap.sub){const m=line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)/);
+      if(!m||out.length>=4||DISC.test(plain(m[1])))continue;
+      if(chap.sub){if(!used.has(chap.id)){used.add(chap.id);out.push({t:chap.title,d:plain(m[1]).replace(/^[^：:]{2,14}[：:]\s*/,''),id:chap.id})}continue}
+      const x=split(m[1]);if(GEN.test(x.t))x.t=clip(x.d,22);
+      out.push({t:x.t,d:x.d,id:chap.id});continue}
     if(isEp)continue;
     if(!chap.first){const fb=line.match(/^\s*[-*]\s+(.{12,})/);if(fb){chap.first=fb[1];firsts.push(chap)}}
     let m=line.match(/^\s*[-*]\s+(?:\*\*)?(?:核心(?:觀念|概念|主張|重點)?|主旨)(?:\*\*)?[：:]\s*(.*)$/);
@@ -451,7 +457,7 @@ function linkRowsForBook(title){
   const ls=linksOfBook(title);
   if(!ls.length)return `<p class="empty-link">這本書的筆記與《產經希引力》各集沒有找到有證據的關聯，所以不在科技島上標示。<br>想看產業筆記可以 <a href="#/island">前往科技島</a>。</p>`;
   return ls.map(l=>{const t=l.target;let chips='';
-    if(t.type==='island')chips=`<button class="chip" onclick="App.go('island')"><i></i>整座科技島（25 集）</button>`;
+    if(t.type==='island')chips=`<button class="chip" onclick="App.go('island')"><i></i>整座科技島（44 集）</button>`;
     if(t.type==='zone')chips=`<button class="chip" style="--c:${L.zones[t.zone].color}" onclick="App.go('zone/${encodeURIComponent(t.zone)}')"><i></i>${esc(t.zone)}</button>`;
     if(t.type==='eps')chips=t.eps.map(n=>{const e=D.ep(n),z=D.zoneOf(n);return e?`<button class="chip" style="--c:${L.zones[z].color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><i></i>EP.${n} ${esc(D.epName(e))}</button>`:''}).join('');
     return `<div class="row"><div style="flex:1"><div class="chips">${chips}</div><p>${esc(l.reason)}</p><small>依據：${esc(l.source)}</small></div></div>`}).join('');
@@ -535,7 +541,7 @@ async function zoneDrawer(z){
 /* ---- 產業鏈、清單、建議 ---- */
 function chainDrawer(hot){
   shell('《產經希引力》產業鏈 <span>// 材料 → 設備 → 零組件 → 系統 → 終端</span>',
-    `<p class="lead">25 集依供應鏈上下游排列，顏色對應科技島分區；點分區色塊可在島上定位。</p>
+    `<p class="lead">44 集依供應鏈上下游排列，顏色對應科技島分區；點分區色塊可在島上定位。</p>
     <div class="legend">${Object.entries(L.zones).map(([z,v])=>`<button class="chip" style="--c:${v.color}" onclick="App.go('zone/${encodeURIComponent(z)}')"><i></i>${esc(z)}</button>`).join('')}</div>
     <div class="chain">${L.chain.map((s,i)=>`<div class="stage ${i===hot?'hot':''}" id="stage-${i}"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>`+s.eps.map(n=>{const e=D.ep(n),z=D.zoneOf(n);return e?
       `<button class="bcard" style="--c:${L.zones[z].color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(z)}</small></button>`:''}).join('')+'</div>').join('')}</div>`);
@@ -814,7 +820,7 @@ function setTip(h,e){
   if(h.item?.kind==='book'){const b=h.item.book;html=`<b>${esc(b.shortTitle)}</b>${esc(b.author)}<br><small>${esc(b.category)}・筆記 ${b.noteLines} 行</small>`}
   else if(h.item){const b=h.item.book,n=D.epNum(b);html=`<b>EP.${n} ${esc(D.epName(b))}</b><small>${esc(D.zoneOf(n))}・筆記 ${b.noteLines} 行</small>`}
   else if(h.zone)html=`<b>${esc(h.zone)}</b><small>${L.zones[h.zone].eps.length} 集・點擊展開分區</small>`;
-  else html='<b>產經希引力・科技島</b><small>EP.210–234 共 25 集・點擊靠近</small>';
+  else html='<b>產經希引力・科技島</b><small>EP.189–234 共 44 集・點擊靠近</small>';
   tip.innerHTML=html;tip.classList.add('show');tip.style.left=Math.min(e.clientX+16,innerWidth-310)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-90)+'px';
 }
 

@@ -418,13 +418,13 @@ for sx in (-1, 1):
     for sy in (-1, 1):
         box(f'chair_leg_{sx}_{sy}', (0.03, 0.03, 0.45 if sy < 0 else 0.9), (CH[0] + sx * 0.19, CH[1] + sy * 0.18, 0.225 if sy < 0 else 0.45), OAK, 0.003, uv=True)
 # 檯燈（白）
-LX, LY = DX + 0.62, DY + 0.22
+LX, LY = DX + 0.78, DY + 0.06   # 靠桌面右側、燈罩朝牆，讓出科技島右側空間
 cyl('lamp_base', 0.075, 0.02, (LX, LY, DZ + 0.01), WHITE, 32, 0.004)
 bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.008, depth=0.42, location=(LX, LY, DZ + 0.21))
 finish(bpy.context.object, 'lamp_arm', WHITE, smooth=True)
-bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.008, depth=0.26, location=(LX - 0.1, LY - 0.04, DZ + 0.44), rotation=(0, math.radians(-70), math.radians(20)))
+bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.008, depth=0.26, location=(LX, LY + 0.11, DZ + 0.46), rotation=(math.radians(-70), 0, 0))
 finish(bpy.context.object, 'lamp_arm2', WHITE, smooth=True)
-cyl('lamp_shade', 0.07, 0.11, (LX - 0.22, LY - 0.08, DZ + 0.44), WHITE, 32, r2=0.025, rot=(0, math.radians(25), 0))
+cyl('lamp_shade', 0.07, 0.11, (LX, LY + 0.24, DZ + 0.44), WHITE, 32, r2=0.025, rot=(math.radians(25), 0, 0))
 # 桌上小物
 box('desk_notebook', (0.2, 0.27, 0.012), (DX - 0.5, DY - 0.18, DZ + 0.006), mat('notebook', '#e8e2d6', 0.85), 0.003, rot=(0, 0, 0.3))
 box('desk_pen', (0.12, 0.008, 0.008), (DX - 0.48, DY - 0.2, DZ + 0.017), mat('pen', '#2b2b2b', 0.4), 0.002, rot=(0, 0, -0.6))
@@ -445,11 +445,12 @@ box('projector_display', (0.06, 0.004, 0.02), (PX + 0.16, PY - 0.25, DZ + 0.035)
 ZONE_EPS = {z: v['eps'] for z, v in LAYOUT_CFG['zones'].items()}
 ZONE_COL = {z: v['color'] for z, v in LAYOUT_CFG['zones'].items()}
 HZ = DZ + 0.42           # 浮空島平均高度
-ring = ['封裝工廠區', 'AI機櫃城市', '電源發電廠', '材料礦區', '散熱山脈', '太空站']
+ring = [z for z in ['封裝工廠區', 'AI機櫃城市', '電源發電廠', '特化實驗室', '材料礦區', '散熱山脈', '軍工生技園', '太空站'] if z in ZONE_EPS]
+ring += [z for z in ZONE_EPS if z not in ring and z != '光通訊港']
 LAYOUT = {'光通訊港': (0, 0, 0.05, 1.2)}
 for k, z in enumerate(ring):
-    a = math.radians(100 + 60 * k)
-    LAYOUT[z] = (math.cos(a) * 0.46, math.sin(a) * 0.3, (0.13 if k % 2 else -0.03) + (0.12 if z == '太空站' else 0), 0.95)
+    a = math.radians(100) + k * math.tau / len(ring)
+    LAYOUT[z] = (math.cos(a) * 0.5, math.sin(a) * 0.36, (0.17 if k % 2 else -0.04) + (0.08 if z == '太空站' else 0), 0.9)
 ROCK = mat('island_rock', '#8a7663', 0.9)
 GRASS = mat('island_grass', '#86b36a', 0.85)
 CONC = mat('concrete', '#e6e2da', 0.7)
@@ -510,6 +511,17 @@ for zone, (ox, oy, oz, s) in LAYOUT.items():
             a = k / 6 * math.tau + 0.3
             rr = 0.015 + (k % 2) * 0.022
             sphere(f'crystal_{k}', 0.013, (math.cos(a) * rr, math.sin(a) * rr, top + 0.018), glow, (0.6, 0.6, 2.0), 0, parent=g, smooth=False).rotation_euler = (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0)
+    elif zone == '特化實驗室':
+        GLASS = mat('lab_glass', '#e8f4f6', 0.15)
+        for k, (dx, dy, rb) in enumerate([(-0.03, 0.012, 0.02), (0.002, -0.018, 0.026), (0.032, 0.016, 0.018)]):
+            sphere(f'flask_{k}', rb, (dx, dy, top + rb), glow, parent=g)
+            cyl(f'flask_neck_{k}', rb * 0.32, rb * 1.4, (dx, dy, top + rb * 2.5), GLASS, 12, parent=g)
+            cyl(f'flask_lip_{k}', rb * 0.42, 0.003, (dx, dy, top + rb * 3.2), GLASS, 12, parent=g)
+        box('lab_bench', (0.08, 0.02, 0.006), (0, 0.04, top + 0.003), CONC, 0.001, parent=g)
+    elif zone == '軍工生技園':
+        box('hangar', (0.06, 0.04, 0.025), (-0.01, 0.0, top + 0.0125), CONC, 0.002, parent=g)
+        cyl('hangar_roof', 0.02, 0.06, (-0.01, 0.0, top + 0.025), DARK, 16, rot=(0, math.pi / 2, 0), parent=g)
+        sphere('helix_dome', 0.018, (0.04, -0.02, top), glow, (1, 1, 1.4), parent=g)
     elif zone == '太空站':
         torus('station_ring', 0.05, 0.006, (0, 0, 0), CONC, (0.35, 0, 0), parent=g)
         sphere('station_core', 0.018, (0, 0, 0), glow, parent=g)
