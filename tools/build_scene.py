@@ -1,53 +1,53 @@
-"""深夜書房：以 Blender 程序化建模，輸出 Three.js 用的 GLB 與 Cycles 渲染海報。
+"""書房場景：以 Blender 程序化建模，輸出 Three.js 用的 GLB 與 Cycles 渲染海報。
 
 用法（任一）：
   blender -b -P tools/build_scene.py
   python tools/build_scene.py          # 需先 pip install bpy（Blender 5.x 的 Python 模組）
+  SKIP_POSTER=1 python tools/build_scene.py   # 只匯出 GLB，不渲染海報
 
-產出：
-  assets/study.glb        書房＋書櫃＋書桌上的「產經希引力」科技島
-  assets/wood.jpg         Cycles 烘焙的木紋貼圖
-  assets/floor.jpg        Cycles 烘焙的地板貼圖
-  assets/poster.jpg       Cycles 渲染的載入畫面
+產出 assets/：study.glb、wood.jpg、floor.jpg、rug.jpg（Cycles 烘焙）、poster.jpg（Cycles 渲染）
 
-座標：Blender Z 朝上、+Y 往牆內；匯出時轉為 glTF 的 Y 朝上。
+座標：Blender Z 朝上；匯出時轉為 glTF 的 Y 朝上（Blender -Y＝畫面正前方）。
 物件命名與 custom property 是網頁互動的介面：
-  book_*  (note=shortTitle)   可點的書
-  ep_###  (note=shortTitle)   科技島上的集數旗標
-  zone_*                       科技島分區標籤錨點
-  island_hit                   整座科技島的點擊範圍
-  anchor_*                     燈光與標籤錨點（Empty）
+  tower_pivot                      旋轉書塔的轉軸（網頁繞 Y 軸旋轉它）
+  tower_face_<k>  (face, group)   書塔第 k 面（k=0 朝前，逆時針 +90°）
+  book_<n>  (note, face, shelf)   可點的書（封面朝外，網頁貼上封面）
+  isle_<分區>                       科技島的浮空島（整組可點、可上下漂浮）
+  ep_<集數>  (note, zone)          島上的集數旗標
+  projector_core                   全息投影台中心（光束起點）
+  outside                          窗外景色（網頁換成漸層貼圖）
 """
-import bpy, bmesh, json, math, os, random, colorsys
+import bpy, json, math, os, random
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets')
 os.makedirs(OUT, exist_ok=True)
 DATA = json.load(open(os.path.join(ROOT, 'books.json'), encoding='utf-8'))
 BOOKS = {b['shortTitle']: b for b in DATA['books']}
-rng = random.Random(7)
-def shash(s):
-    return sum(ord(c) * (i + 1) for i, c in enumerate(s))
+LAYOUT_CFG = json.load(open(os.path.join(ROOT, 'layout.json'), encoding='utf-8'))
+rng = random.Random(11)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
-# ---------------------------------------------------------------- 材質
+def srgb(h):
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
 MATS = {}
-def mat(name, color, rough=0.6, metal=0.0, emit=None, strength=1.0, alpha=1.0, tex=None):
+def mat(name, color, rough=0.6, metal=0.0, emit=None, strength=1.0, tex=None):
     if name in MATS:
         return MATS[name]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     p = m.node_tree.nodes['Principled BSDF']
-    p.inputs['Base Color'].default_value = (*color, 1)
+    p.inputs['Base Color'].default_value = (*(srgb(color) if isinstance(color, str) else color), 1)
     p.inputs['Roughness'].default_value = rough
     p.inputs['Metallic'].default_value = metal
     if emit:
-        p.inputs['Emission Color'].default_value = (*emit, 1)
+        p.inputs['Emission Color'].default_value = (*srgb(emit), 1)
         p.inputs['Emission Strength'].default_value = strength
-    if alpha < 1:
-        p.inputs['Alpha'].default_value = alpha
     if tex:
         t = m.node_tree.nodes.new('ShaderNodeTexImage')
         t.image = tex
@@ -55,18 +55,12 @@ def mat(name, color, rough=0.6, metal=0.0, emit=None, strength=1.0, alpha=1.0, t
     MATS[name] = m
     return m
 
-def srgb(h):
-    h = h.lstrip('#')
-    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
-
-# ---------------------------------------------------------------- 用 Cycles 烘焙程序化貼圖
+# ---------------------------------------------------------------- Cycles 烘焙程序化貼圖
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
 scene.cycles.samples = 8
 
 def bake_texture(name, size, build):
-    """build(nodes, links) -> 輸出 Color 的 socket；以 Emission 烘焙成平面貼圖。"""
     bpy.ops.mesh.primitive_plane_add(size=2)
     plane = bpy.context.object
     m = bpy.data.materials.new('bake_' + name)
@@ -85,80 +79,107 @@ def bake_texture(name, size, build):
     bpy.ops.object.bake(type='EMIT', margin=0)
     img.filepath_raw = os.path.join(OUT, name + '.jpg')
     img.file_format = 'JPEG'
-    scene.render.image_settings.quality = 88
     img.save()
     bpy.data.objects.remove(plane)
     return img
+
+def ramp(nodes, stops):
+    r = nodes.new('ShaderNodeValToRGB')
+    els = r.color_ramp.elements
+    els[0].position, els[0].color = stops[0][0], (*srgb(stops[0][1]), 1)
+    els[1].position, els[1].color = stops[-1][0], (*srgb(stops[-1][1]), 1)
+    for p, c in stops[1:-1]:
+        e = els.new(p)
+        e.color = (*srgb(c), 1)
+    return r
 
 def wood_nodes(nodes, links):
     tc = nodes.new('ShaderNodeTexCoord')
     mp = nodes.new('ShaderNodeMapping')
     mp.inputs['Scale'].default_value = (1.6, 0.35, 1)
     links.new(tc.outputs['UV'], mp.inputs['Vector'])
-    nz = nodes.new('ShaderNodeTexNoise')
-    nz.inputs['Scale'].default_value = 5.0
-    nz.inputs['Detail'].default_value = 6
-    links.new(mp.outputs['Vector'], nz.inputs['Vector'])
     wave = nodes.new('ShaderNodeTexWave')
-    wave.inputs['Scale'].default_value = 2.2
-    wave.inputs['Distortion'].default_value = 10
+    wave.inputs['Scale'].default_value = 2.4
+    wave.inputs['Distortion'].default_value = 8
     wave.inputs['Detail'].default_value = 3
     links.new(mp.outputs['Vector'], wave.inputs['Vector'])
-    mix = nodes.new('ShaderNodeMix')
-    mix.data_type = 'FLOAT'
-    mix.inputs['Factor'].default_value = 0.35
-    links.new(wave.outputs['Fac'], mix.inputs['A'])
-    links.new(nz.outputs['Fac'], mix.inputs['B'])
-    ramp = nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (*srgb('#3b2414'), 1)
-    ramp.color_ramp.elements[1].color = (*srgb('#7a4e2c'), 1)
-    e = ramp.color_ramp.elements.new(0.55)
-    e.color = (*srgb('#5a3820'), 1)
-    links.new(mix.outputs['Result'], ramp.inputs['Fac'])
-    return ramp.outputs['Color']
+    r = ramp(nodes, [(0, '#d2ab7c'), (0.5, '#dcbb90'), (1, '#c9a070')])
+    links.new(wave.outputs['Fac'], r.inputs['Fac'])
+    return r.outputs['Color']
 
 def floor_nodes(nodes, links):
     tc = nodes.new('ShaderNodeTexCoord')
     br = nodes.new('ShaderNodeTexBrick')
-    br.inputs['Scale'].default_value = 4
-    br.inputs['Mortar Size'].default_value = 0.006
-    br.inputs['Brick Width'].default_value = 1.0
+    br.inputs['Scale'].default_value = 3
+    br.inputs['Mortar Size'].default_value = 0.004
     br.inputs['Row Height'].default_value = 0.125
-    br.offset = 0.37
-    br.inputs['Color1'].default_value = (*srgb('#6b4a2e'), 1)
-    br.inputs['Color2'].default_value = (*srgb('#8a6440'), 1)
-    br.inputs['Mortar'].default_value = (*srgb('#24160c'), 1)
+    br.inputs['Brick Width'].default_value = 1.0
+    br.offset = 0.41
+    br.inputs['Color1'].default_value = (*srgb('#cfa877'), 1)
+    br.inputs['Color2'].default_value = (*srgb('#dcbb8e'), 1)
+    br.inputs['Mortar'].default_value = (*srgb('#9c7a52'), 1)
     links.new(tc.outputs['UV'], br.inputs['Vector'])
-    grain = nodes.new('ShaderNodeTexNoise')
-    grain.inputs['Scale'].default_value = 60
     mp = nodes.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (0.08, 1, 1)
+    mp.inputs['Scale'].default_value = (0.6, 14, 1)
     links.new(tc.outputs['UV'], mp.inputs['Vector'])
+    grain = nodes.new('ShaderNodeTexNoise')
+    grain.inputs['Scale'].default_value = 8
+    grain.inputs['Detail'].default_value = 8
     links.new(mp.outputs['Vector'], grain.inputs['Vector'])
     mix = nodes.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
-    mix.blend_type = 'MULTIPLY'
+    mix.blend_type = 'OVERLAY'
     mix.inputs['Factor'].default_value = 0.35
     links.new(br.outputs['Color'], mix.inputs['A'])
     links.new(grain.outputs['Color'], mix.inputs['B'])
     return mix.outputs['Result']
 
+def rug_nodes(nodes, links):
+    tc = nodes.new('ShaderNodeTexCoord')
+    mp = nodes.new('ShaderNodeMapping')
+    mp.inputs['Location'].default_value = (-0.5, -0.5, 0)
+    links.new(tc.outputs['UV'], mp.inputs['Vector'])
+    wave = nodes.new('ShaderNodeTexWave')
+    wave.wave_type = 'RINGS'
+    wave.inputs['Scale'].default_value = 26
+    wave.inputs['Distortion'].default_value = 0.6
+    links.new(mp.outputs['Vector'], wave.inputs['Vector'])
+    nz = nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 140
+    links.new(tc.outputs['UV'], nz.inputs['Vector'])
+    mix = nodes.new('ShaderNodeMix')
+    mix.data_type = 'FLOAT'
+    mix.inputs['Factor'].default_value = 0.3
+    links.new(wave.outputs['Fac'], mix.inputs['A'])
+    links.new(nz.outputs['Fac'], mix.inputs['B'])
+    r = ramp(nodes, [(0.15, '#b49d7c'), (0.55, '#d8c7a8'), (0.9, '#e9dcc2')])
+    links.new(mix.outputs['Result'], r.inputs['Fac'])
+    return r.outputs['Color']
+
 wood_img = bake_texture('wood', 1024, wood_nodes)
 floor_img = bake_texture('floor', 1024, floor_nodes)
+rug_img = bake_texture('rug', 1024, rug_nodes)
 
-WOOD = mat('wood', (1, 1, 1), 0.55, tex=wood_img)
-FLOOR = mat('floor', (1, 1, 1), 0.45, tex=floor_img)
-WALL = mat('wall', srgb('#b9a585'), 0.95)
-WALL2 = mat('wall_dark', srgb('#3a4a3f'), 0.9)
-TRIM = mat('trim', srgb('#efe6d2'), 0.7)
-BRASS = mat('brass', srgb('#c9a24a'), 0.3, 0.9)
-BLACK = mat('black_metal', srgb('#1d1b19'), 0.4, 0.6)
-PAPER = mat('paper', srgb('#f3ead4'), 0.9)
+OAK = mat('oak', (1, 1, 1), 0.55, tex=wood_img)
+FLOOR = mat('floor', (1, 1, 1), 0.5, tex=floor_img)
+RUG = mat('rug', (1, 1, 1), 0.95, tex=rug_img)
+WALL = mat('wall', '#f2eee8', 0.95)
+WHITE = mat('white', '#f7f5f1', 0.5)
+STEEL = mat('steel', '#dfe2e6', 0.3, 0.55)
+PANEL = mat('frost_panel', '#fbf7ef', 0.9, emit='#fff6e6', strength=0.35)
+PAPER = mat('paper', '#f6f1e4', 0.9)
 
-# ---------------------------------------------------------------- 幾何小工具
+# ---------------------------------------------------------------- 幾何工具
+def deselect():
+    for s in bpy.context.selected_objects:
+        s.select_set(False)
+
 def finish(o, name, m, bevel=0.0, smooth=False, parent=None):
     o.name = name
     o.data.name = name
+    deselect()
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if m:
         o.data.materials.append(m)
@@ -174,14 +195,22 @@ def finish(o, name, m, bevel=0.0, smooth=False, parent=None):
     return o
 
 def uv_cube(o, size=0.45):
-    bpy.context.view_layer.objects.active = o
-    for s in bpy.context.selected_objects:
-        s.select_set(False)
+    deselect()
     o.select_set(True)
+    bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.cube_project(cube_size=size)
     bpy.ops.object.mode_set(mode='OBJECT')
+
+def uv_planar(o, scale):
+    """以物件本身的 XY 座標做平面 UV（地毯同心圓需要以中心為原點）。"""
+    me = o.data
+    uv = me.uv_layers.active or me.uv_layers.new()
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co
+            uv.data[li].uv = (v.x * scale + 0.5, v.y * scale + 0.5)
 
 def box(name, size, loc, m, bevel=0.004, uv=False, rot=(0, 0, 0), parent=None):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
@@ -192,32 +221,35 @@ def box(name, size, loc, m, bevel=0.004, uv=False, rot=(0, 0, 0), parent=None):
         uv_cube(o)
     return o
 
-def cyl(name, r, h, loc, m, verts=32, bevel=0.0, smooth=True, r2=None, rot=(0, 0, 0)):
+def cyl(name, r, h, loc, m, verts=32, bevel=0.0, smooth=True, r2=None, rot=(0, 0, 0), parent=None):
     if r2 is None:
         bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=h, location=loc, rotation=rot)
     else:
         bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=h, location=loc, rotation=rot)
-    return finish(bpy.context.object, name, m, bevel, smooth)
+    return finish(bpy.context.object, name, m, bevel, smooth, parent)
 
-def sphere(name, r, loc, m, scale=(1, 1, 1), sub=2):
+def sphere(name, r, loc, m, scale=(1, 1, 1), sub=2, parent=None, smooth=True):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=r, location=loc)
     o = bpy.context.object
     o.scale = scale
-    return finish(o, name, m, smooth=True)
+    return finish(o, name, m, smooth=smooth, parent=parent)
 
-def empty(name, loc):
+def torus(name, R, r, loc, m, rot=(0, 0, 0), parent=None):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=48, minor_segments=8)
+    return finish(bpy.context.object, name, m, smooth=True, parent=parent)
+
+def empty(name, loc, parent=None, rot=(0, 0, 0)):
     o = bpy.data.objects.new(name, None)
     o.location = loc
+    o.rotation_euler = rot
     scene.collection.objects.link(o)
+    if parent:
+        o.parent = parent
     return o
 
 def join(objs, name):
-    for s in bpy.context.selected_objects:
-        s.select_set(False)
+    deselect()
     for o in objs:
-        for md in list(o.modifiers):
-            bpy.context.view_layer.objects.active = o
-            bpy.ops.object.modifier_apply(modifier=md.name)
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.join()
@@ -226,340 +258,314 @@ def join(objs, name):
     o.data.name = name
     return o
 
-# ---------------------------------------------------------------- 房間
-floor = box('floor', (8, 7, 0.04), (0, 0.4, -0.02), FLOOR, 0)
-uv_cube(floor, 2.0)
-box('wall_back', (8, 0.1, 3.2), (0, 3.15, 1.6), WALL, 0)
-box('wall_right', (0.1, 7, 3.2), (3.65, 0.4, 1.6), WALL, 0)
-box('wainscot_back', (8, 0.04, 0.9), (0, 3.09, 0.45), WALL2, 0.002)
-box('wainscot_right', (0.04, 7, 0.9), (3.59, 0.4, 0.45), WALL2, 0.002)
-box('rail_back', (8, 0.06, 0.04), (0, 3.08, 0.92), TRIM)
-box('rail_right', (0.06, 7, 0.04), (3.58, 0.4, 0.92), TRIM)
+# ---------------------------------------------------------------- 房間（白天、北歐木質）
+floor = box('floor', (7.4, 6.6, 0.04), (0.05, 0.1, -0.02), FLOOR, 0)
+uv_cube(floor, 2.2)
+BACK_Y, LEFT_X, RIGHT_X, WALL_H = 2.7, -3.3, 3.4, 3.1
+box('wall_back', (7.4, 0.1, WALL_H), (0.05, BACK_Y + 0.05, WALL_H / 2), WALL, 0)
+box('wall_left', (0.1, 6.6, WALL_H), (LEFT_X - 0.05, 0.1, WALL_H / 2), WALL, 0)
+# 右牆留出窗洞，讓陽光真的從窗戶照進來
+WY, WZ, WW, WH = 0.75, 1.5, 2.0, 1.75
+y0, y1 = -3.2, 3.4
+for name, (ya, yb, za, zb) in {
+        'wall_right_a': (y0, WY - WW / 2, 0, WALL_H), 'wall_right_b': (WY + WW / 2, y1, 0, WALL_H),
+        'wall_right_c': (WY - WW / 2, WY + WW / 2, 0, WZ - WH / 2), 'wall_right_d': (WY - WW / 2, WY + WW / 2, WZ + WH / 2, WALL_H)}.items():
+    box(name, (0.1, yb - ya, zb - za), (RIGHT_X + 0.05, (ya + yb) / 2, (za + zb) / 2), WALL, 0)
+for name, size, loc in [('base_back', (7.4, 0.02, 0.1), (0.05, BACK_Y - 0.01, 0.05)),
+                        ('base_left', (0.02, 6.6, 0.1), (LEFT_X + 0.01, 0.1, 0.05)),
+                        ('base_right', (0.02, 6.6, 0.1), (RIGHT_X - 0.01, 0.1, 0.05))]:
+    box(name, size, loc, WHITE, 0.002)
+# 窗框（白）
+FR = 0.06
+for k, dy in enumerate((-WW / 2, -WW / 6, WW / 6, WW / 2)):
+    box(f'window_mullion_{k}', (0.12, FR, WH), (RIGHT_X, WY + dy, WZ), WHITE, 0.004)
+for k, dz in enumerate((-WH / 2, 0.15, WH / 2)):
+    box(f'window_rail_{k}', (0.12, WW + FR, FR), (RIGHT_X, WY, WZ + dz), WHITE, 0.004)
+box('window_sill', (0.26, WW + 0.2, 0.04), (RIGHT_X - 0.1, WY, WZ - WH / 2 - 0.03), WHITE, 0.006)
+box('outside', (0.02, 6, 4), (RIGHT_X + 1.6, WY, 1.6), mat('outside', '#eaf2e6', 1, emit='#f2f7ee', strength=1.0), 0)
 
-# 窗（右牆）
-WIN_C = (3.6, 0.9, 1.75)
-NIGHT = mat('night_sky', srgb('#0e1a33'), 1.0, emit=srgb('#1a2f5c'), strength=0.9)
-box('window_glass', (0.02, 1.3, 1.5), WIN_C, NIGHT, 0)
-for i, dy in enumerate((-0.67, 0, 0.67)):
-    box(f'window_mullion_{i}', (0.08, 0.05, 1.56), (3.56, WIN_C[1] + dy, WIN_C[2]), TRIM)
-for i, dz in enumerate((-0.77, 0, 0.77)):
-    box(f'window_bar_{i}', (0.08, 1.4, 0.05), (3.56, WIN_C[1], WIN_C[2] + dz), TRIM)
-box('window_sill', (0.24, 1.6, 0.05), (3.5, WIN_C[1], WIN_C[2] - 0.8), TRIM)
-MOON = mat('moon', srgb('#fff6da'), 1, emit=srgb('#fff2c8'), strength=6)
-sphere('moon', 0.11, (3.582, WIN_C[1] + 0.32, WIN_C[2] + 0.42), MOON, (0.15, 1, 1))
-STAR = mat('star', (1, 1, 1), 1, emit=(1, 1, 1), strength=5)
-for i in range(14):
-    sphere(f'star_{i}', 0.008, (3.586, WIN_C[1] + rng.uniform(-0.6, 0.6), WIN_C[2] + rng.uniform(-0.7, 0.7)), STAR, sub=1)
-empty('anchor_moon', (6.5, 2.2, 4.2))
+# 地毯（黃麻圓毯）
+bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.55, depth=0.016, location=(-0.35, 0.25, 0.008))
+rug = finish(bpy.context.object, 'rug', RUG, smooth=False)
+uv_planar(rug, 1 / 3.1)
 
-# 地毯
-RUG = mat('rug', srgb('#7c2d2a'), 0.95)
-RUG2 = mat('rug_border', srgb('#d6b66b'), 0.95)
-bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=1, depth=0.012, location=(0.55, 0.35, 0.006))
-r = bpy.context.object; r.scale = (2.1, 1.35, 1); finish(r, 'rug_border', RUG2)
-bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=1, depth=0.014, location=(0.55, 0.35, 0.007))
-r = bpy.context.object; r.scale = (1.95, 1.22, 1); finish(r, 'rug', RUG)
+# 龜背芋盆栽
+def monstera(name, loc, s=1.0):
+    cyl(name + '_pot', 0.2 * s, 0.38 * s, (loc[0], loc[1], 0.19 * s), WHITE, 48, 0.01, r2=0.17 * s)
+    cyl(name + '_soil', 0.18 * s, 0.01, (loc[0], loc[1], 0.37 * s), mat('soil', '#4a3a2c', 1))
+    LEAF = mat('monstera', '#2f6b3a', 0.55)
+    STEM = mat('stem', '#4f7f3c', 0.7)
+    for k in range(9):
+        a = k / 9 * math.tau + rng.uniform(-0.25, 0.25)
+        h = rng.uniform(0.75, 1.25) * s
+        reach = rng.uniform(0.2, 0.42) * s
+        tip = (loc[0] + math.cos(a) * reach, loc[1] + math.sin(a) * reach, h)
+        mid = ((loc[0] + tip[0]) / 2, (loc[1] + tip[1]) / 2, (0.38 * s + h) / 2)
+        ln = math.dist((loc[0], loc[1], 0.38 * s), tip)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.008 * s, depth=ln, location=mid)
+        st = bpy.context.object
+        dx, dy, dz = tip[0] - loc[0], tip[1] - loc[1], h - 0.38 * s
+        st.rotation_euler = (0, math.acos(dz / ln), math.atan2(dy, dx))
+        finish(st, f'{name}_stem_{k}', STEM)
+        lf = sphere(f'{name}_leaf_{k}', 0.16 * s, tip, LEAF, (1.0, 0.75, 0.06), 2)
+        lf.rotation_euler = (rng.uniform(-0.5, 0.5), rng.uniform(0.3, 0.8), a)
+monstera('plant', (-2.75, 1.85), 1.05)
 
-# ---------------------------------------------------------------- 書櫃
-SX, SY, SW, SH, SD = -0.95, 2.8, 2.9, 2.5, 0.44
-LEVELS = [0.06, 0.66, 1.26, 1.86, 2.46]
-BAYS = [SX - SW / 2 + 0.04, SX - SW / 6, SX + SW / 6, SX + SW / 2 - 0.04]  # 邊界
-box('shelf_back', (SW, 0.03, SH), (SX, SY + SD / 2 - 0.015, SH / 2), WOOD, 0, uv=True)
-for i, x in enumerate(BAYS):
-    box(f'shelf_side_{i}', (0.04 if 0 < i < 3 else 0.06, SD, SH), (x, SY, SH / 2), WOOD, 0.005, uv=True)
-for i, z in enumerate(LEVELS):
-    box(f'shelf_board_{i}', (SW, SD, 0.04), (SX, SY, z), WOOD, 0.005, uv=True)
-box('shelf_crown', (SW + 0.12, SD + 0.08, 0.07), (SX, SY - 0.02, SH + 0.02), WOOD, 0.01, uv=True)
-box('shelf_plinth', (SW, 0.02, 0.08), (SX, SY - SD / 2, 0.04), WOOD, 0.003, uv=True)
+# 牆上抽象畫
+AX, AZ = 0.85, 1.75
+box('art_frame', (0.82, 0.04, 1.02), (AX, BACK_Y - 0.03, AZ), OAK, 0.006, uv=True)
+box('art_canvas', (0.7, 0.01, 0.9), (AX, BACK_Y - 0.052, AZ), mat('canvas', '#efe7da', 0.95), 0)
+for k, (c, r, x, z, sx) in enumerate([('#d9b99c', 0.16, -0.12, 0.14, 1.0), ('#c9a183', 0.13, 0.12, -0.18, 1.2), ('#e6d2bd', 0.11, 0.15, 0.22, 0.9)]):
+    o = cyl(f'art_blob_{k}', r, 0.004, (AX + x, BACK_Y - 0.06, AZ + z), mat(f'art_{k}', c, 0.95), 48, rot=(math.pi / 2, 0, 0))
+    o.scale = (sx, 1.25, 1)
+torus('art_line', 0.17, 0.003, (AX - 0.02, BACK_Y - 0.062, AZ - 0.02), mat('art_line', '#2b2622', 0.8), rot=(math.pi / 2, 0, 0)).scale = (0.8, 1.5, 1)
 
-def bay_x(i):
-    return (BAYS[i] + BAYS[i + 1]) / 2, BAYS[i + 1] - BAYS[i] - 0.06
+# ---------------------------------------------------------------- 旋轉書塔
+TX, TY = -0.95, 0.5
+pivot = empty('tower_pivot', (TX, TY, 0))
+cyl('tower_base', 0.62, 0.07, (0, 0, 0.035), OAK, 64, 0.008, parent=pivot)
+cyl('tower_base_ring', 0.64, 0.025, (0, 0, 0.0125), STEEL, 64, 0.004, parent=pivot)
+TW, TP, TD, TH, Z0 = 0.92, 0.2, 0.21, 1.72, 0.07   # 寬、轉角燈箱、格深、高、底
+C = TW / 2 - TD                                       # 中心柱半寬
+LEVELS = [Z0 + 0.02 + i * 0.41 for i in range(5)]
+box('tower_core', (2 * C, 2 * C, TH), (0, 0, Z0 + TH / 2), OAK, 0.004, uv=True, parent=pivot)
+for cx in (-1, 1):
+    for cy in (-1, 1):
+        box(f'tower_post_{cx}_{cy}', (TP, TP, TH), (cx * (TW / 2 - TP / 2), cy * (TW / 2 - TP / 2), Z0 + TH / 2), PANEL, 0.006, parent=pivot)
+box('tower_cap', (TW + 0.03, TW + 0.03, 0.035), (0, 0, Z0 + TH + 0.017), STEEL, 0.006, parent=pivot)
 
-GROUPS = [  # (層, 格, 分組名, 書)
-    (2, 0, '交易・選股', ['活用技術分析寶典', '飆股新手的實戰筆記', '投資的底氣', '巨人思維']),
-    (2, 1, '長期投資・存股', ['長期買進', '持續買進', '因子投資', '給存股族的ETF實驗筆記', '股息流']),
-    (2, 2, '財富觀念', ['致富心態', '財富的真相', '蓋洛威教授的人生財富課', '一本書讀懂匯率']),
-    (1, 1, 'AI・工具', ['AI Agent智能工作流', 'AI集客力', 'Muse Video 2 完整攻略', 'Notion自訂區塊教學']),
-]
-PALETTE = ['#8c2f39', '#2f4a6d', '#3e6b48', '#b5802f', '#5b3f6e', '#2f6b6b', '#a4552d', '#41352b', '#6d7b8c']
-book_i = 0
-for lvl, bay, label, titles in GROUPS:
-    cx, width = bay_x(bay)
-    z0 = LEVELS[lvl] + 0.02
-    th = [0.03 + BOOKS[t]['noteLines'] / 1000 * 0.05 for t in titles]
-    gap = 0.006
-    total = sum(th) + gap * (len(th) - 1)
-    x = cx - total / 2 - 0.12
-    empty(f'anchor_group_{label}', (cx - 0.12, SY - SD / 2, z0 + 0.42))
-    for t, w in zip(titles, th):
-        h = 0.25 + (shash(t) % 7) * 0.012
-        d = 0.19 + (shash(t[::-1]) % 4) * 0.01
-        col = srgb(PALETTE[book_i % len(PALETTE)])
-        m = mat(f'book_{book_i}', col, 0.55)
-        o = box(f'book_{book_i}', (w, d, h), (x + w / 2, SY - SD / 2 + d / 2 + 0.03, z0 + h / 2), m, 0.0035)
-        o['note'] = t
-        o['group'] = label
-        # 書頁（上緣可見）
-        box(f'pages_{book_i}', (w * 0.82, d * 0.96, 0.004), (0, 0.006, h / 2 + 0.001), PAPER, 0, parent=o)
-        x += w + gap
-        book_i += 1
-    # 書擋＋裝飾書
-    box(f'bookend_{label}', (0.012, 0.14, 0.16), (x + 0.012, SY - SD / 2 + 0.13, z0 + 0.08), BRASS, 0.002)
-    fx = x + 0.06
-    for k in range(rng.randint(2, 4)):  # 平放的書堆
-        w2, d2, h2 = rng.uniform(0.17, 0.22), rng.uniform(0.15, 0.2), rng.uniform(0.025, 0.04)
-        c = srgb(rng.choice(PALETTE))
-        box(f'stack_{label}_{k}', (w2, d2, h2), (fx + 0.1 + rng.uniform(-0.01, 0.01), SY - 0.02, z0 + h2 / 2),
-            mat(f'filler_{k}_{label}', tuple(v * 0.6 for v in c), 0.7), 0.003, rot=(0, 0, rng.uniform(-0.15, 0.15)))
-        z0 += h2
-
-# 其他層的裝飾：舊書、盆栽、地球儀、相框、收納盒
-def filler_row(bay, lvl, n, start=0.0):
-    cx, width = bay_x(bay)
-    x = cx - width / 2 + 0.03 + start
-    z0 = LEVELS[lvl] + 0.02
-    for k in range(n):
-        w, h, d = rng.uniform(0.025, 0.05), rng.uniform(0.2, 0.3), rng.uniform(0.17, 0.21)
-        c = srgb(rng.choice(PALETTE))
-        box(f'filler_{bay}_{lvl}_{k}', (w, d, h), (x + w / 2, SY - 0.03, z0 + h / 2),
-            mat(f'filler_dim_{bay}_{lvl}_{k}', tuple(v * 0.45 for v in c), 0.8), 0.003)
-        x += w + 0.004
-    return x
-
-filler_row(0, 1, 16)
-filler_row(2, 1, 13)
-filler_row(0, 3, 5)
-filler_row(2, 3, 7, 0.25)
-# 地球儀
-gx, _ = bay_x(1)
-cyl('globe_base', 0.07, 0.02, (gx, SY - 0.02, LEVELS[3] + 0.03), BRASS)
-cyl('globe_stem', 0.008, 0.12, (gx, SY - 0.02, LEVELS[3] + 0.1), BRASS)
-GLOBE = mat('globe', srgb('#2f6b8a'), 0.4)
-sphere('globe', 0.1, (gx, SY - 0.02, LEVELS[3] + 0.24), GLOBE, sub=3)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.115, minor_radius=0.004, location=(gx, SY - 0.02, LEVELS[3] + 0.24), rotation=(0, 0.4, 0))
-finish(bpy.context.object, 'globe_ring', BRASS, smooth=True)
-# 收納籃（最下層）
-BASKET = mat('basket', srgb('#b89564'), 0.9)
-for i in range(3):
-    cx, w = bay_x(i)
-    box(f'basket_{i}', (w * 0.8, SD * 0.8, 0.42), (cx, SY - 0.02, LEVELS[0] + 0.23), BASKET, 0.02)
-# 相框
-FRAME_ART = mat('frame_art', srgb('#d9cfb8'), 0.8)
-cx, _ = bay_x(0)
-box('shelf_frame', (0.2, 0.02, 0.26), (cx + 0.25, SY + 0.12, LEVELS[3] + 0.15), BLACK, 0.004, rot=(-0.12, 0, 0))
-box('shelf_frame_art', (0.16, 0.005, 0.21), (cx + 0.25, SY + 0.105, LEVELS[3] + 0.152), FRAME_ART, 0, rot=(-0.12, 0, 0))
-# 小盆栽
-POT = mat('pot', srgb('#c46f4b'), 0.8)
-LEAF = mat('leaf', srgb('#3f7a3a'), 0.6)
-def plant(name, loc, s=1.0, leaves=9):
-    cyl(name + '_pot', 0.07 * s, 0.12 * s, (loc[0], loc[1], loc[2] + 0.06 * s), POT, r2=0.055 * s)
-    for k in range(leaves):
-        a = k / leaves * math.tau + rng.uniform(-0.2, 0.2)
-        rr = rng.uniform(0.03, 0.07) * s
-        sphere(f'{name}_leaf_{k}', 0.05 * s, (loc[0] + math.cos(a) * rr, loc[1] + math.sin(a) * rr, loc[2] + (0.15 + rng.uniform(0, 0.12)) * s),
-               LEAF, (0.5, 0.9, 1.6), sub=1).rotation_euler = (rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), a)
-cx, _ = bay_x(2)
-plant('shelf_plant', (cx - 0.15, SY - 0.02, LEVELS[3] + 0.02), 1.0)
-
-# 大盆栽（左側）
-plant('floor_plant', (-2.95, 2.3, 0), 3.2, 16)
+GROUPS = [(f['group'], f['books']) for f in LAYOUT_CFG['faces']]   # 面 0 朝前，依序逆時針
+COVERS = LAYOUT_CFG['covers']
+FILL = ['#e9e1d3', '#d8cdbb', '#3c4a5c', '#b9a58a', '#f2ede4', '#6b7a8a', '#a48b6c', '#2e3440', '#cbbfa9']
+BW = TW - 2 * TP          # 每格內寬
+book_n = 0
+for k, (group, titles) in enumerate(GROUPS):
+    face = empty(f'tower_face_{k}', (0, 0, 0), pivot, (0, 0, k * math.pi / 2))
+    face['face'] = k
+    face['group'] = group
+    yb = -C                   # 格子的背板（往前為 -Y）
+    for i, z in enumerate(LEVELS):
+        box(f'shelf_{k}_{i}', (BW, TD, 0.025), (0, yb - TD / 2, z), OAK, 0.003, uv=True, parent=face)
+    # 每層 1～2 本封面朝外的「真書」，其餘用書脊朝外的裝飾書填滿
+    per = [[] for _ in range(4)]
+    for i, t in enumerate(titles):
+        per[i % 4].append(t)
+    for s in range(4):
+        z = LEVELS[3 - s] + 0.0125         # 由上往下排
+        real = per[s]
+        x = -BW / 2 + 0.012
+        if not real:
+            n_fill = 9
+        else:
+            n_fill = 4 if len(real) == 1 else 1
+        # 左側裝飾書
+        for f in range(n_fill if len(real) != 1 else 3):
+            w = rng.uniform(0.024, 0.038)
+            h = rng.uniform(0.22, 0.29)
+            box(f'filler_{k}_{s}_{f}', (w, rng.uniform(0.15, 0.18), h), (x + w / 2, yb - 0.095, z + h / 2),
+                mat(f'fill_{rng.randint(0, 8)}', FILL[rng.randint(0, 8)], 0.75), 0.002, parent=face)
+            x += w + 0.002
+        for t in real:
+            b = BOOKS[t]
+            cw, ch, th = 0.165, 0.235, 0.022 + min(b['noteLines'], 1000) / 1000 * 0.018
+            lean = math.radians(11)
+            cx = x + cw / 2 + 0.008
+            o = box(f'book_{book_n}', (cw, th, ch),
+                    (cx, yb - 0.035 - math.sin(lean) * ch / 2 - th, z + math.cos(lean) * ch / 2 + 0.002),
+                    mat(f'cover_{book_n}', COVERS[book_n % len(COVERS)], 0.5), 0.003, rot=(-lean, 0, 0), parent=face)
+            o['note'] = t
+            o['face'] = k
+            o['shelf'] = s
+            box(f'pages_{book_n}', (cw * 0.96, th * 0.8, 0.004), (0, 0.001, ch / 2 + 0.001), PAPER, 0, parent=o)
+            x = cx + cw / 2 + 0.014
+            book_n += 1
+        # 右側補滿
+        while x < BW / 2 - 0.04:
+            w = rng.uniform(0.024, 0.036)
+            h = rng.uniform(0.2, 0.28)
+            if rng.random() < 0.18 and x < BW / 2 - 0.12:      # 偶爾放一疊平放的書
+                for q in range(rng.randint(2, 3)):
+                    box(f'stack_{k}_{s}_{q}_{book_n}_{x:.2f}', (0.13, 0.15, 0.028), (x + 0.07, yb - 0.09, z + 0.014 + q * 0.029),
+                        mat(f'fill_{rng.randint(0, 8)}', FILL[rng.randint(0, 8)], 0.75), 0.002, parent=face,
+                        rot=(0, 0, rng.uniform(-0.1, 0.1)))
+                x += 0.15
+                continue
+            box(f'filler_{k}_{s}_r_{x:.3f}', (w, rng.uniform(0.15, 0.18), h), (x + w / 2, yb - 0.095, z + h / 2),
+                mat(f'fill_{rng.randint(0, 8)}', FILL[rng.randint(0, 8)], 0.75), 0.002, parent=face)
+            x += w + 0.002
+    # 小盆栽裝飾（每面一個）
+    s = 1 + k % 2
+    px = BW / 2 - 0.06
+    cyl(f'mini_pot_{k}', 0.035, 0.06, (px, yb - 0.1, LEVELS[3 - s] + 0.043), WHITE, 24, parent=face)
+    for q in range(5):
+        a = q / 5 * math.tau
+        sphere(f'mini_leaf_{k}_{q}', 0.03, (px + math.cos(a) * 0.015, yb - 0.1 + math.sin(a) * 0.015, LEVELS[3 - s] + 0.1),
+               mat('succulent', '#6f9a5a', 0.7), (0.5, 0.5, 1.2), 1, parent=face).rotation_euler = (math.cos(a) * 0.5, math.sin(a) * 0.5, 0)
 
 # ---------------------------------------------------------------- 書桌、椅子、檯燈
-DX, DY, DZ = 1.95, 0.75, 0.76
-DW, DD = 2.0, 1.05
-box('desk_top', (DW, DD, 0.05), (DX, DY, DZ - 0.025), WOOD, 0.01, uv=True)
+DX, DY, DZ, DW, DD = 1.95, 1.45, 0.75, 1.7, 0.82
+box('desk_top', (DW, DD, 0.04), (DX, DY, DZ - 0.02), OAK, 0.008, uv=True)
+for sx in (-1, 1):   # 白色鋼管框腳
+    x = DX + sx * (DW / 2 - 0.1)
+    for sy in (-1, 1):
+        box(f'desk_leg_{sx}_{sy}', (0.035, 0.035, DZ - 0.04), (x, DY + sy * (DD / 2 - 0.06), (DZ - 0.04) / 2), WHITE, 0.003)
+    box(f'desk_foot_{sx}', (0.035, DD - 0.09, 0.035), (x, DY, 0.0175), WHITE, 0.003)
+    box(f'desk_rail_{sx}', (0.035, DD - 0.09, 0.035), (x, DY, DZ - 0.06), WHITE, 0.003)
+CH = (DX - 0.35, DY - 0.75)
+box('chair_seat', (0.44, 0.42, 0.035), (CH[0], CH[1], 0.45), OAK, 0.01, uv=True)
+box('chair_back', (0.44, 0.03, 0.22), (CH[0], CH[1] + 0.2, 0.78), OAK, 0.01, uv=True)
 for sx in (-1, 1):
     for sy in (-1, 1):
-        box(f'desk_leg_{sx}_{sy}', (0.06, 0.06, DZ - 0.05), (DX + sx * (DW / 2 - 0.08), DY + sy * (DD / 2 - 0.08), (DZ - 0.05) / 2), WOOD, 0.004, uv=True)
-box('desk_apron', (DW - 0.2, 0.03, 0.1), (DX, DY + DD / 2 - 0.08, DZ - 0.1), WOOD, 0.003, uv=True)
-# 椅子（在桌後）
-CH = (DX, DY + 0.85)
-box('chair_seat', (0.5, 0.48, 0.05), (CH[0], CH[1], 0.47), WOOD, 0.01, uv=True)
-box('chair_back', (0.5, 0.04, 0.5), (CH[0], CH[1] + 0.24, 0.75), WOOD, 0.01, uv=True)
-CUSH = mat('cushion', srgb('#2f4a6d'), 0.95)
-box('chair_cushion', (0.44, 0.42, 0.05), (CH[0], CH[1] - 0.01, 0.515), CUSH, 0.02)
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        box(f'chair_leg_{sx}_{sy}', (0.04, 0.04, 0.45), (CH[0] + sx * 0.21, CH[1] + sy * 0.2, 0.225), WOOD, 0.003, uv=True)
-# 檯燈
-LX, LY = DX + 0.78, DY + 0.32
-cyl('lamp_base', 0.09, 0.025, (LX, LY, DZ + 0.0125), BRASS)
-bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.01, depth=0.5, location=(LX - 0.06, LY - 0.05, DZ + 0.25), rotation=(0.2, -0.25, 0))
-finish(bpy.context.object, 'lamp_arm', BRASS, smooth=True)
-SHADE = mat('lamp_shade', srgb('#1f3b2c'), 0.5, 0.3)
-cyl('lamp_shade', 0.05, 0.15, (LX - 0.12, LY - 0.11, DZ + 0.46), SHADE, r2=0.03, rot=(0.0, 0, 0))
-BULB = mat('bulb', srgb('#ffe6b0'), 1, emit=srgb('#ffd27a'), strength=12)
-sphere('lamp_bulb', 0.03, (LX - 0.12, LY - 0.11, DZ + 0.39), BULB)
-empty('anchor_lamp', (LX - 0.12, LY - 0.11, DZ + 0.37))
-# 桌上小物：筆記本、咖啡杯、眼鏡般的書堆
-NOTE = mat('notebook', srgb('#c9b48a'), 0.85)
-box('desk_notebook', (0.21, 0.29, 0.015), (DX - 0.72, DY - 0.2, DZ + 0.008), NOTE, 0.003, rot=(0, 0, 0.25))
-box('desk_notebook_page', (0.2, 0.28, 0.004), (DX - 0.72, DY - 0.2, DZ + 0.017), PAPER, 0, rot=(0, 0, 0.25))
-CUP = mat('cup', srgb('#efe8dc'), 0.25)
-COFFEE = mat('coffee', srgb('#3b2414'), 0.15)
-cyl('desk_cup', 0.04, 0.09, (DX - 0.78, DY + 0.25, DZ + 0.045), CUP)
-cyl('desk_coffee', 0.035, 0.005, (DX - 0.78, DY + 0.25, DZ + 0.085), COFFEE)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(DX - 0.735, DY + 0.25, DZ + 0.05), rotation=(math.pi / 2, 0, 0))
-finish(bpy.context.object, 'desk_cup_handle', CUP, smooth=True)
-for k in range(3):
-    c = srgb(PALETTE[k + 3])
-    box(f'desk_stack_{k}', (0.22 - k * 0.01, 0.16, 0.035), (DX + 0.8, DY - 0.28, DZ + 0.018 + k * 0.036),
-        mat(f'desk_stack_{k}', c, 0.6), 0.003, rot=(0, 0, 0.1 * k - 0.1))
+        box(f'chair_leg_{sx}_{sy}', (0.03, 0.03, 0.45 if sy < 0 else 0.9), (CH[0] + sx * 0.19, CH[1] + sy * 0.18, 0.225 if sy < 0 else 0.45), OAK, 0.003, uv=True)
+# 檯燈（白）
+LX, LY = DX + 0.62, DY + 0.22
+cyl('lamp_base', 0.075, 0.02, (LX, LY, DZ + 0.01), WHITE, 32, 0.004)
+bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.008, depth=0.42, location=(LX, LY, DZ + 0.21))
+finish(bpy.context.object, 'lamp_arm', WHITE, smooth=True)
+bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.008, depth=0.26, location=(LX - 0.1, LY - 0.04, DZ + 0.44), rotation=(0, math.radians(-70), math.radians(20)))
+finish(bpy.context.object, 'lamp_arm2', WHITE, smooth=True)
+cyl('lamp_shade', 0.07, 0.11, (LX - 0.22, LY - 0.08, DZ + 0.44), WHITE, 32, r2=0.025, rot=(0, math.radians(25), 0))
+# 桌上小物
+box('desk_notebook', (0.2, 0.27, 0.012), (DX - 0.5, DY - 0.18, DZ + 0.006), mat('notebook', '#e8e2d6', 0.85), 0.003, rot=(0, 0, 0.3))
+box('desk_pen', (0.12, 0.008, 0.008), (DX - 0.48, DY - 0.2, DZ + 0.017), mat('pen', '#2b2b2b', 0.4), 0.002, rot=(0, 0, -0.6))
+CUP = mat('mug', '#f4f1ec', 0.3)
+cyl('desk_mug', 0.04, 0.09, (DX - 0.66, DY + 0.18, DZ + 0.045), CUP, 32)
+cyl('desk_coffee', 0.035, 0.004, (DX - 0.66, DY + 0.18, DZ + 0.086), mat('coffee', '#4a3020', 0.15), 32)
+torus('desk_mug_handle', 0.024, 0.006, (DX - 0.618, DY + 0.18, DZ + 0.05), CUP, (math.pi / 2, 0, 0))
+for k, c in enumerate(['#3e6b6a', '#e9e1d3']):
+    box(f'desk_book_{k}', (0.2 - k * 0.02, 0.14, 0.03), (DX + 0.55, DY - 0.22, DZ + 0.015 + k * 0.031), mat(f'deskbook_{k}', c, 0.6), 0.003, rot=(0, 0, 0.1 - k * 0.15))
 
-# 牆上的畫（桌子上方）
-box('art_frame', (1.1, 0.03, 0.72), (DX, 3.08, 1.95), BLACK, 0.006)
-for k, (c, w, x) in enumerate([('#e0b25a', 0.32, -0.28), ('#3e6b8a', 0.22, 0.05), ('#b5502f', 0.26, 0.3)]):
-    box(f'art_block_{k}', (w, 0.01, 0.5 - k * 0.08), (DX + x, 3.06, 1.92 - k * 0.04), mat(f'art_{k}', srgb(c), 0.9), 0)
+# ---------------------------------------------------------------- 全息投影台＋浮空科技島
+PX, PY = DX + 0.05, DY + 0.02
+cyl('projector_base', 0.3, 0.05, (PX, PY, DZ + 0.025), STEEL, 64, 0.01)
+cyl('projector_rim', 0.27, 0.02, (PX, PY, DZ + 0.055), mat('projector_dark', '#5c6670', 0.3, 0.6), 64, 0.004)
+cyl('projector_core', 0.11, 0.012, (PX, PY, DZ + 0.066), mat('holo_core', '#bff3ff', 0.2, emit='#6fe3ff', strength=4), 64)
+box('projector_display', (0.06, 0.004, 0.02), (PX + 0.16, PY - 0.25, DZ + 0.035), mat('display', '#1d2a33', 0.3, emit='#5ad1f0', strength=0.8), 0.001, rot=(0.3, 0, 0))
 
-# ---------------------------------------------------------------- 書桌上的科技島（產經希引力）
-IC = (DX - 0.05, DY - 0.02, DZ)
-IR = 0.44
-cyl('island_plinth', IR + 0.03, 0.04, (IC[0], IC[1], IC[2] + 0.02), WOOD, 64, 0.004)
-WATER = mat('water', srgb('#1d5f7a'), 0.15, emit=srgb('#0c2a3a'), strength=0.6)
-cyl('island_water', IR, 0.012, (IC[0], IC[1], IC[2] + 0.046), WATER, 64)
-hit = cyl('island_hit', IR + 0.03, 0.42, (IC[0], IC[1], IC[2] + 0.21), None, 24, smooth=False)
-hit.hide_render = True
-TOP = IC[2] + 0.052
-
-ZONE_EPS = {'光通訊港': [218, 221, 224, 227, 228, 229, 230], '封裝工廠區': [211, 213, 222, 232],
-            'AI機櫃城市': [212, 214, 215, 225], '散熱山脈': [216, 223, 234], '電源發電廠': [210, 217, 220],
-            '材料礦區': [219, 226, 231], '太空站': [233]}
-ZONE_COL = {'光通訊港': '#35b5c9', '封裝工廠區': '#e08a3c', 'AI機櫃城市': '#7d6cf0', '散熱山脈': '#7fc8e8',
-            '電源發電廠': '#f2c84b', '材料礦區': '#c45c8a', '太空站': '#e8e8f0'}
+ZONE_EPS = {z: v['eps'] for z, v in LAYOUT_CFG['zones'].items()}
+ZONE_COL = {z: v['color'] for z, v in LAYOUT_CFG['zones'].items()}
+HZ = DZ + 0.42           # 浮空島平均高度
 ring = ['封裝工廠區', 'AI機櫃城市', '電源發電廠', '材料礦區', '散熱山脈', '太空站']
-ZPOS = {'光通訊港': (0.0, 0.0, 0.135)}
+LAYOUT = {'光通訊港': (0, 0, 0.05, 1.2)}
 for k, z in enumerate(ring):
-    a = math.radians(90 + 60 * k + 30)
-    ZPOS[z] = (math.cos(a) * 0.29, math.sin(a) * 0.29, 0.105)
-SAND = mat('sand', srgb('#d9c48f'), 0.95)
-GRASS = mat('grass', srgb('#6f9a4c'), 0.9)
-CONCRETE = mat('concrete', srgb('#b9b3a8'), 0.8)
-GLOW = {z: mat('glow_' + z, srgb(c), 0.4, emit=srgb(c), strength=2.5) for z, c in ZONE_COL.items()}
+    a = math.radians(100 + 60 * k)
+    LAYOUT[z] = (math.cos(a) * 0.46, math.sin(a) * 0.3, (0.13 if k % 2 else -0.03) + (0.12 if z == '太空站' else 0), 0.95)
+ROCK = mat('island_rock', '#8a7663', 0.9)
+GRASS = mat('island_grass', '#86b36a', 0.85)
+CONC = mat('concrete', '#e6e2da', 0.7)
+DARK = mat('dark_metal', '#2e3440', 0.4, 0.5)
+GLOW = {z: mat('glow_' + z, ZONE_COL[z], 0.4, emit=ZONE_COL[z], strength=2.5) for z in ZONE_COL}
+SNOW = mat('snow', '#f6f8fb', 0.6)
+GREY = mat('mountain', '#8d99a3', 0.9)
 
-def hexland(name, cx, cy, r):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=r + 0.008, depth=0.016, location=(cx, cy, TOP + 0.008))
-    finish(bpy.context.object, name + '_sand', SAND, 0.003)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=r, depth=0.012, location=(cx, cy, TOP + 0.02))
-    finish(bpy.context.object, name + '_grass', GRASS, 0.003)
-    return TOP + 0.026
-
-for zone, (ox, oy, r) in ZPOS.items():
-    cx, cy = IC[0] + ox, IC[1] + oy
-    floating = zone == '太空站'
-    g = TOP + 0.2 if floating else hexland('land_' + zone, cx, cy, r)
+for zone, (ox, oy, oz, s) in LAYOUT.items():
+    g = empty('isle_' + zone, (PX + ox, PY + oy, HZ + oz))
+    g['zone'] = zone
+    r = 0.085 * s
     glow = GLOW[zone]
+    if zone != '太空站':
+        bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=r, radius2=0.005, depth=0.11 * s, location=(0, 0, -0.06 * s), rotation=(math.pi, 0, 0.3))
+        finish(bpy.context.object, f'rock_{zone}', ROCK, parent=g)
+        cyl(f'grass_{zone}', r, 0.018, (0, 0, 0.004), GRASS, 7, 0.003, smooth=False, rot=(0, 0, 0.3), parent=g)
+        top = 0.013
+    else:
+        top = 0.0
     if zone == '光通訊港':
-        cyl('lighthouse', 0.018, 0.12, (cx, cy, g + 0.06), TRIM, 16, r2=0.013)
-        cyl('lighthouse_top', 0.02, 0.025, (cx, cy, g + 0.13), glow, 16)
+        cyl('lighthouse', 0.014, 0.1, (0, 0, top + 0.05), CONC, 16, r2=0.01, parent=g)
+        cyl('lighthouse_top', 0.016, 0.02, (0, 0, top + 0.11), glow, 16, parent=g)
         for k in range(6):
             a = k / 6 * math.tau
-            bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.0025, depth=0.09, location=(cx + math.cos(a) * 0.05, cy + math.sin(a) * 0.05, g + 0.003), rotation=(0, math.pi / 2, a))
-            finish(bpy.context.object, f'fiber_{k}', glow, smooth=True)
-        for k in range(3):
-            a = math.radians(-60 + 40 * k)
-            box(f'dish_base_{k}', (0.012, 0.012, 0.03), (cx + math.cos(a) * 0.08, cy + math.sin(a) * 0.08, g + 0.015), CONCRETE, 0.001)
-            sphere(f'dish_{k}', 0.018, (cx + math.cos(a) * 0.08, cy + math.sin(a) * 0.08, g + 0.04), TRIM, (1, 1, 0.35))
+            bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.002, depth=0.07, location=(math.cos(a) * 0.04, math.sin(a) * 0.04, top + 0.002), rotation=(0, math.pi / 2, a))
+            finish(bpy.context.object, f'fiber_{k}', glow, parent=g)
+        for k in range(2):
+            a = math.radians(-40 + 80 * k)
+            sphere(f'dish_{k}', 0.016, (math.cos(a) * 0.06, math.sin(a) * 0.06, top + 0.03), CONC, (1, 1, 0.35), parent=g)
+            cyl(f'dish_stand_{k}', 0.003, 0.03, (math.cos(a) * 0.06, math.sin(a) * 0.06, top + 0.015), CONC, 8, parent=g)
     elif zone == '封裝工廠區':
-        for k, (dx, dy, w, h) in enumerate([(-0.03, -0.02, 0.06, 0.035), (0.03, 0.02, 0.05, 0.05), (0.0, 0.05, 0.04, 0.03)]):
-            box(f'factory_{k}', (w, 0.04, h), (cx + dx, cy + dy, g + h / 2), CONCRETE, 0.002)
-            box(f'factory_roof_{k}', (w + 0.004, 0.044, 0.006), (cx + dx, cy + dy, g + h + 0.003), glow, 0.001)
-        cyl('chimney_0', 0.007, 0.08, (cx + 0.05, cy - 0.04, g + 0.04), TRIM, 12)
-        cyl('chimney_1', 0.007, 0.065, (cx + 0.065, cy - 0.025, g + 0.032), TRIM, 12)
+        for k, (dx, dy, w, h) in enumerate([(-0.025, -0.015, 0.05, 0.03), (0.025, 0.015, 0.04, 0.045)]):
+            box(f'factory_{k}', (w, 0.035, h), (dx, dy, top + h / 2), CONC, 0.002, parent=g)
+            box(f'factory_roof_{k}', (w + 0.003, 0.038, 0.005), (dx, dy, top + h + 0.0025), glow, 0.001, parent=g)
+        cyl('chimney', 0.006, 0.07, (0.045, -0.03, top + 0.035), CONC, 12, parent=g)
     elif zone == 'AI機櫃城市':
-        for k in range(7):
-            a = k / 7 * math.tau
-            rr = 0.0 if k == 0 else 0.045
-            h = rng.uniform(0.06, 0.13) if k else 0.16
-            tx, ty = cx + math.cos(a) * rr, cy + math.sin(a) * rr
-            box(f'tower_{k}', (0.028, 0.028, h), (tx, ty, g + h / 2), BLACK, 0.002)
-            for s in range(int(h / 0.02)):
-                box(f'tower_led_{k}_{s}', (0.0285, 0.0285, 0.003), (tx, ty, g + 0.012 + s * 0.02), glow, 0)
+        for k in range(5):
+            a = k / 5 * math.tau
+            rr = 0 if k == 0 else 0.038
+            h = 0.13 if k == 0 else rng.uniform(0.06, 0.1)
+            tx, ty = math.cos(a) * rr, math.sin(a) * rr
+            box(f'tower_{k}', (0.022, 0.022, h), (tx, ty, top + h / 2), DARK, 0.0015, parent=g)
+            for q in range(int(h / 0.018)):
+                box(f'tower_led_{k}_{q}', (0.0225, 0.0225, 0.0025), (tx, ty, top + 0.01 + q * 0.018), glow, 0, parent=g)
     elif zone == '散熱山脈':
-        SNOW = mat('snow', srgb('#f4f7fb'), 0.6)
-        ROCK = mat('rock', srgb('#6e7c86'), 0.9)
-        for k, (dx, dy, h) in enumerate([(0, 0.01, 0.13), (-0.045, -0.03, 0.09), (0.05, -0.02, 0.08)]):
-            cyl(f'mountain_{k}', 0.05, h, (cx + dx, cy + dy, g + h / 2), ROCK, 7, r2=0.0, smooth=False)
-            cyl(f'snowcap_{k}', 0.05 * 0.32 + 0.001, h * 0.32, (cx + dx, cy + dy, g + h * 0.84), SNOW, 7, r2=0.0, smooth=False)
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.003, location=(cx, cy, g + 0.004))
-        finish(bpy.context.object, 'coolant_loop', glow, smooth=True)
+        for k, (dx, dy, h) in enumerate([(0, 0.01, 0.11), (-0.04, -0.025, 0.075), (0.042, -0.02, 0.07)]):
+            cyl(f'mountain_{k}', 0.042, h, (dx, dy, top + h / 2), GREY, 7, r2=0, smooth=False, parent=g)
+            cyl(f'snowcap_{k}', 0.0145, h * 0.33, (dx, dy, top + h * 0.835), SNOW, 7, r2=0, smooth=False, parent=g)
     elif zone == '電源發電廠':
-        for k, dx in enumerate((-0.03, 0.03)):
-            cyl(f'cooling_tower_{k}', 0.025, 0.08, (cx + dx, cy + 0.01, g + 0.04), CONCRETE, 24, r2=0.018)
+        for k, dx in enumerate((-0.025, 0.025)):
+            cyl(f'cooling_{k}', 0.02, 0.065, (dx, 0.012, top + 0.0325), CONC, 24, r2=0.014, parent=g)
         for k in range(3):
-            x = cx - 0.05 + k * 0.05
-            box(f'pylon_{k}', (0.004, 0.004, 0.07), (x, cy - 0.05, g + 0.035), BLACK, 0)
-            box(f'pylon_arm_{k}', (0.03, 0.003, 0.003), (x, cy - 0.05, g + 0.065), BLACK, 0)
-        box('powerline', (0.1, 0.0015, 0.0015), (cx, cy - 0.05, g + 0.063), glow, 0)
-        sphere('reactor_core', 0.012, (cx, cy + 0.05, g + 0.012), glow)
+            box(f'pylon_{k}', (0.003, 0.003, 0.055), (-0.04 + k * 0.04, -0.04, top + 0.0275), DARK, 0, parent=g)
+        box('powerline', (0.085, 0.0012, 0.0012), (0, -0.04, top + 0.052), glow, 0, parent=g)
     elif zone == '材料礦區':
         for k in range(6):
             a = k / 6 * math.tau + 0.3
-            rr = 0.02 + (k % 2) * 0.025
-            s = sphere(f'crystal_{k}', 0.016, (cx + math.cos(a) * rr, cy + math.sin(a) * rr, g + 0.02), glow, (0.6, 0.6, 2.0), sub=0)
-            s.rotation_euler = (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0)
-        box('mine_cart', (0.03, 0.02, 0.015), (cx + 0.055, cy - 0.04, g + 0.008), BLACK, 0.002)
+            rr = 0.015 + (k % 2) * 0.022
+            sphere(f'crystal_{k}', 0.013, (math.cos(a) * rr, math.sin(a) * rr, top + 0.018), glow, (0.6, 0.6, 2.0), 0, parent=g, smooth=False).rotation_euler = (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0)
     elif zone == '太空站':
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.05, minor_radius=0.007, location=(cx, cy, g), rotation=(0.35, 0, 0))
-        finish(bpy.context.object, 'station_ring', TRIM, smooth=True)
-        sphere('station_core', 0.02, (cx, cy, g), glow)
+        torus('station_ring', 0.05, 0.006, (0, 0, 0), CONC, (0.35, 0, 0), parent=g)
+        sphere('station_core', 0.018, (0, 0, 0), glow, parent=g)
         for k, dx in enumerate((-0.085, 0.085)):
-            box(f'solar_panel_{k}', (0.06, 0.03, 0.002), (cx + dx, cy, g), mat('solar', srgb('#24427a'), 0.3, 0.5), 0)
-        cyl('station_beam', 0.0015, g - TOP, (cx, cy, (g + TOP) / 2), mat('beam', srgb('#cfe8ff'), 1, emit=srgb('#9fd0ff'), strength=1.5, alpha=0.4), 8)
-    empty('zone_' + zone, (cx, cy, g + (0.06 if floating else 0.17)))
-    # 集數旗標：沿著陸塊外緣排一圈
+            box(f'solar_{k}', (0.06, 0.028, 0.002), (dx, 0, 0), mat('solar', '#24427a', 0.3, 0.5), 0, parent=g)
+    empty('label_' + zone, (0, 0, (0.07 if zone == '太空站' else 0.16) * (1.1 if s > 1 else 1)), g)
     eps = ZONE_EPS[zone]
-    pr = 0.08 if floating else r * 0.82
+    pr = 0.075 if zone == '太空站' else r * 0.8
     for k, n in enumerate(eps):
-        a = math.radians(-90) + (k - (len(eps) - 1) / 2) * (math.tau / max(len(eps) + 1, 6)) if not floating else math.radians(-90)
-        px, py = cx + math.cos(a) * pr, cy + math.sin(a) * pr
-        pz = g - 0.03 if floating else g
-        stem = cyl(f'_stem_{n}', 0.0018, 0.05, (px, py, pz + 0.025), BRASS, 8)
-        head = sphere(f'_head_{n}', 0.011, (px, py, pz + 0.055), glow)
+        a = math.radians(-90) + (k - (len(eps) - 1) / 2) * (math.tau / max(len(eps) + 1, 6))
+        px, py = math.cos(a) * pr, math.sin(a) * pr
+        pz = -0.03 if zone == '太空站' else top
+        stem = cyl(f'_stem_{n}', 0.0015, 0.042, (px, py, pz + 0.021), STEEL, 8)
+        head = sphere(f'_head_{n}', 0.009, (px, py, pz + 0.047), glow)
         pin = join([stem, head], f'ep_{n}')
-        t = next(s for s in BOOKS if s.startswith('《產經希引力》EP.%d ' % n))
-        pin['note'] = t
+        pin.parent = g
+        pin['note'] = next(t for t in BOOKS if t.startswith('《產經希引力》EP.%d ' % n))
         pin['zone'] = zone
-        bpy.context.view_layer.objects.active = pin
 
 # ---------------------------------------------------------------- 匯出 GLB
+deselect()
 for o in scene.objects:
-    o.select_set(o.type in ('MESH', 'EMPTY') and not o.name.startswith('_'))
+    o.select_set(not o.name.startswith('_'))
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(OUT, 'study.glb'), export_format='GLB', use_selection=True,
     export_apply=True, export_extras=True, export_lights=False, export_cameras=False,
     export_image_format='JPEG', export_image_quality=85)
 print('GLB:', os.path.getsize(os.path.join(OUT, 'study.glb')) // 1024, 'KB')
 
-# ---------------------------------------------------------------- Cycles 海報
+# ---------------------------------------------------------------- Cycles 海報（白天）
 if os.environ.get('SKIP_POSTER') != '1':
-    hit.hide_render = True
-    world = bpy.data.worlds.new('night')
+    world = bpy.data.worlds.new('day')
     world.use_nodes = True
-    world.node_tree.nodes['Background'].inputs['Color'].default_value = (*srgb('#0d1424'), 1)
-    world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6
+    world.node_tree.nodes['Background'].inputs['Color'].default_value = (*srgb('#eef1f4'), 1)
+    world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.9
     scene.world = world
-    def light(name, kind, loc, energy, color, size=0.1, rot=(0, 0, 0)):
-        d = bpy.data.lights.new(name, kind)
-        d.energy = energy
-        d.color = color
-        if kind == 'AREA':
-            d.size = size
-        else:
-            d.shadow_soft_size = size
-        o = bpy.data.objects.new(name, d)
-        o.location = loc
-        o.rotation_euler = rot
-        scene.collection.objects.link(o)
-    light('L_lamp', 'POINT', (LX - 0.12, LY - 0.11, DZ + 0.36), 60, (1.0, 0.78, 0.5), 0.03)
-    light('L_moon', 'AREA', (3.3, WIN_C[1], WIN_C[2]), 220, (0.62, 0.72, 1.0), 1.4, (0, -math.pi / 2, 0))
-    light('L_fill', 'AREA', (0.4, -3.0, 2.9), 90, (1.0, 0.85, 0.7), 3.0, (math.radians(55), 0, 0))
-    light('L_shelf', 'AREA', (SX, SY - 1.1, 2.9), 70, (1.0, 0.8, 0.6), 2.4, (math.radians(25), 0, 0))
+    sun = bpy.data.lights.new('sun', 'SUN')
+    sun.energy = 4.5
+    sun.angle = math.radians(3)
+    sun.color = (1.0, 0.93, 0.82)
+    so = bpy.data.objects.new('sun', sun)
+    so.rotation_euler = (math.radians(55), 0, math.radians(-110))
+    scene.collection.objects.link(so)
+    area = bpy.data.lights.new('window_fill', 'AREA')
+    area.energy = 120
+    area.size = 2.0
+    ao = bpy.data.objects.new('window_fill', area)
+    ao.location = (RIGHT_X - 0.2, WY, WZ)
+    ao.rotation_euler = (0, -math.pi / 2, 0)
+    scene.collection.objects.link(ao)
     cam = bpy.data.cameras.new('cam')
-    cam.lens = 30
+    cam.lens = 28
     co = bpy.data.objects.new('cam', cam)
-    co.location = (0.35, -4.4, 2.05)
+    co.location = (0.35, -4.6, 1.75)
     scene.collection.objects.link(co)
-    tgt = empty('cam_target', (0.35, 1.6, 1.05))
+    tgt = empty('cam_target', (0.35, 1.2, 0.95))
     c = co.constraints.new('TRACK_TO')
     c.target = tgt
     scene.camera = co

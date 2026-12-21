@@ -60,17 +60,29 @@
 - `notes/`：每本書的逐章筆記全文（Markdown）
 - `books.json`：書目資料（作者、分類、來源、完成日期）
 - `suggestions.md`：後續建議事項與狀態
-- `index.html`：網站「深夜書房」（Three.js），書在書櫃上、《產經希引力》各集在書桌的科技島上，點擊後於右側抽屜閱讀
-- `assets/`：Blender 產出的 3D 場景 `study.glb`、烘焙木紋貼圖、Cycles 渲染的載入海報
+- `index.html`：網站「深夜書房」（Three.js）：書在旋轉書塔上、《產經希引力》各集在書桌的全息科技島上，點擊後於右側抽屜閱讀
+- `layout.json`：書塔四面的分類、科技島分區、產業鏈階段與封面色（Blender 腳本與網頁共用）
+- `links.json`：書 ↔ 科技島的跨視角關聯，每條都附理由與依據
+- `assets/`：Blender 產出的 3D 場景 `study.glb`、烘焙貼圖、Cycles 渲染的載入海報
 - `tools/build_scene.py`：Blender 建模腳本，重新產生 `assets/` 的全部檔案
 
 ## 網站與 3D 場景
 
-場景由 `tools/build_scene.py` 以 Blender 程序化建模：書櫃、書桌、檯燈、窗外月夜與桌上的科技島（7 個分區、25 支集數旗標）。木紋與地板以 Cycles 烘焙成貼圖，匯出 GLB 給 Three.js 即時呈現；書脊文字在瀏覽器端以 Canvas 繪製。新增書籍後更新 `books.json`，並在腳本的 `GROUPS`（書）或 `ZONE_EPS`（集數）加入名稱，再重新產生：
+場景由 `tools/build_scene.py` 以 Blender 程序化建模：白天的北歐風書房、四面旋轉書塔、書桌上的全息投影台與 7 座浮空科技島（25 支集數旗標）。木紋、地板與黃麻地毯以 Cycles 烘焙成貼圖，匯出 GLB 給 Three.js 即時呈現；封面在瀏覽器端以 Canvas 繪製。新增書籍或集數：更新 `books.json`，在 `layout.json` 加入名稱，再重新產生：
 
 ```bash
 pip install bpy        # Blender 5.x 的 Python 模組；或用 blender -b -P tools/build_scene.py
 python tools/build_scene.py
 ```
 
-網址可直接連到視角或筆記，例如 `#/shelf`、`#/island`、`#/chain`、`#/list`、`#/note/notes/致富心態-逐章筆記.md`。
+網址可直接連到視角或筆記，例如 `#/tower/2`（書塔第 3 面）、`#/island`、`#/zone/光通訊港`、`#/chain`、`#/list`、`#/note/notes/致富心態-逐章筆記.md`。
+
+### 跨視角連動（書 ↔ 島）
+
+- 開一本書：書塔轉到該面（最短方向）並拉出書本，科技島上有關聯的分區出現光環；抽屜列出關聯、理由與依據，點了直接跳到分區或單集。
+- 開分區或單集：鏡頭對準那座島、其他島淡出；有關聯的書在書塔上發光，若在背面，書塔頂端該面標籤出現藍點。
+- 關聯只收 `links.json` 中有證據的條目，沒有就明說；從關聯跳轉後抽屜頂端有「回到〈上一個〉」，瀏覽器上一頁也能退回。
+
+### 旋轉書塔的邊界情況
+
+拖曳超過 6px 才算拖曳（放開不誤開書）；放開帶慣性並吸附最近一面；程式轉面一律取最短路徑；拖曳中使用者優先、取消自動轉動；鍵盤 ← → 連按以目標角度累加；只能點朝向鏡頭且未被遮擋的書；鏡頭繞到背面時「正面」依鏡頭方向重算；`#/tower/9` 這類越界值取餘數。

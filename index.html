@@ -4,494 +4,943 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>深夜書房・讀書筆記</title>
-<meta name="description" content="個人讀書筆記：15 本書、2 支影片與《產經希引力》25 集，放在一間用 Blender 建模、Three.js 呈現的 3D 書房裡。">
+<meta name="description" content="個人讀書筆記：17 本書與影片放在旋轉書塔上、《產經希引力》25 集放在書桌的全息科技島上。Blender 建模、Three.js 呈現。">
 <meta property="og:image" content="assets/poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/study.glb" as="fetch" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{
-  --night:#0d1424;--ink:#f3ead4;--muted:#b9ad94;--gold:#e2bd6b;--glass:rgba(16,20,32,.62);--line:rgba(226,189,107,.28);
-  --paper:#fbf6ea;--paper-ink:#2a2419;--paper-muted:#7a6f5c;--paper-line:#e4d8bf;--accent:#8a5a1f;--hl:#ffe58a;
-  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
-  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --ink:#26231f;--ink2:#4a443c;--muted:#8a8175;--line:rgba(60,45,25,.09);--line2:rgba(60,45,25,.16);
+  --glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.86);--shadow:0 10px 30px rgba(70,50,25,.12),0 2px 6px rgba(70,50,25,.06);
+  --accent:#c9792b;--accent-soft:#fbefe1;--holo:#33bfe0;--warm:#fdf6ec;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--serif:"Noto Serif TC","Songti TC",serif;
+  --drawer-w:min(47vw,880px);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--sans)}
-button{font-family:inherit}
-#scene{position:fixed;inset:0;transition:filter .5s}
+html,body{margin:0;height:100%;overflow:hidden;background:#efe9e0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow)}
+#scene{position:fixed;inset:0}
 #scene canvas{display:block;touch-action:none}
-body.reading #scene{filter:brightness(.45) saturate(.8)}
-/* 載入畫面：Blender Cycles 渲染的海報 */
-#loader{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0d1424 url(assets/poster.jpg) center/cover;transition:opacity .9s}
-#loader::before{content:"";position:absolute;inset:0;background:radial-gradient(transparent 30%,rgba(8,10,18,.75))}
-#loader .box{position:relative;text-align:center}
-#loader h1{font-family:var(--serif);font-size:clamp(30px,6vw,56px);letter-spacing:.18em;margin:0;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-#loader p{color:var(--muted);letter-spacing:.2em;margin:10px 0 18px}
-#loader .bar{width:220px;height:2px;background:rgba(255,255,255,.15);margin:0 auto;border-radius:2px;overflow:hidden}
-#loader .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+/* 載入：Cycles 渲染海報 */
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#efe9e0 url(assets/poster.jpg) center/cover;transition:opacity .8s}
+#loader .box{text-align:center;padding:26px 40px;border-radius:22px}
+#loader h1{font-family:var(--serif);font-size:30px;margin:0;letter-spacing:.14em}
+#loader p{color:var(--muted);margin:6px 0 14px;font-size:13px;letter-spacing:.12em}
+#loader .bar{width:200px;height:4px;background:rgba(0,0,0,.08);border-radius:4px;overflow:hidden;margin:0 auto}
+#loader .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 #loader.done{opacity:0;pointer-events:none}
-/* 頂部 */
-header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;gap:16px;padding:16px 20px;pointer-events:none;flex-wrap:wrap}
-.brand{pointer-events:auto;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 18px}
-.brand h1{font-family:var(--serif);font-size:20px;margin:0;letter-spacing:.14em;font-weight:900}
-.brand h1 span{color:var(--gold)}
-.brand .sub{font-size:12px;color:var(--muted);margin-top:2px}
-nav{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:5px}
-nav button{border:0;background:transparent;color:var(--ink);padding:7px 14px;border-radius:999px;font-size:13.5px;cursor:pointer;white-space:nowrap}
-nav button:hover{background:rgba(255,255,255,.08)}
-nav button.on{background:var(--gold);color:#1d1609;font-weight:700}
-.search{pointer-events:auto;margin-left:auto;position:relative}
-.search input{width:min(260px,70vw);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:9px 16px;font-size:14px;outline:none}
-.search input:focus{border-color:var(--gold)}
-.search .count{position:absolute;right:14px;top:10px;font-size:12px;color:var(--gold)}
-@media(max-width:820px){header{padding:10px;gap:8px}.search{margin-left:0;width:100%}.search input{width:100%}.brand .sub{display:none}
-  nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{padding:6px 11px}}
-/* 3D 疊層 */
-#labels{position:fixed;inset:0;pointer-events:none;z-index:5}
-.lab{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;transition:opacity .35s;opacity:0}
-.lab.show{opacity:1}
-.lab.group{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--gold);background:rgba(10,12,20,.55);border:1px solid var(--line);padding:2px 12px;border-radius:999px}
-.lab.zone{font-size:13px;font-weight:700;color:#fff;background:rgba(10,12,20,.6);padding:2px 10px;border-radius:999px;border-left:3px solid var(--c)}
-.lab.ep{font-size:10px;color:#fff;background:rgba(10,12,20,.65);padding:0 5px;border-radius:6px;transform:translate(-50%,-160%)}
-.lab.island{font-family:var(--serif);font-size:14px;color:#fff;background:rgba(10,12,20,.6);border:1px solid var(--line);padding:3px 14px;border-radius:999px;letter-spacing:.12em}
-@media(max-width:700px){.lab.ep{display:none}}
-#tip{position:fixed;z-index:12;pointer-events:none;max-width:320px;background:rgba(251,246,234,.97);color:var(--paper-ink);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;box-shadow:0 12px 30px rgba(0,0,0,.4);display:none}
-#tip b{font-family:var(--serif);font-size:15px;display:block}
-#tip small{color:var(--paper-muted)}
-#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:6;font-size:12.5px;color:var(--muted);background:var(--glass);padding:6px 16px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;transition:opacity .4s}
-body.reading #hint,body.reading #labels{opacity:0}
-#labels{transition:opacity .3s}
-/* 抽屜：閱讀器 */
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(940px,100vw);z-index:20;background:var(--paper);color:var(--paper-ink);
-  transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);box-shadow:-30px 0 60px rgba(0,0,0,.45);display:flex;flex-direction:column}
+/* 頂部列 */
+#top{position:fixed;left:0;right:0;top:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:16px;padding:22px 28px;pointer-events:none;transition:opacity .35s,transform .35s}
+#top>*{pointer-events:auto}
+.brand{justify-self:start;border-radius:16px;padding:12px 22px}
+.brand h1{font-family:var(--serif);font-size:24px;margin:0;letter-spacing:.08em;font-weight:900}
+.brand .sub{font-size:13px;color:var(--ink2);margin-top:2px}
+nav#nav{display:flex;gap:4px;border-radius:999px;padding:6px;justify-self:center}
+nav#nav button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s}
+nav#nav button:hover{background:rgba(255,255,255,.6)}
+nav#nav button.on{background:#fff;font-weight:700;box-shadow:0 2px 8px rgba(70,50,25,.12)}
+.search{justify-self:end;position:relative;width:min(330px,100%)}
+.search input{width:100%;border-radius:999px;padding:11px 18px 11px 42px;font-size:14.5px;outline:none;color:var(--ink);font-family:inherit}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:15px;top:12px;width:18px;height:18px;opacity:.55;z-index:1;pointer-events:none}
+#results{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,92vw);border-radius:16px;padding:6px;display:none;max-height:60vh;overflow:auto}
+#results.show{display:block}
+.res{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:10px;cursor:pointer}
+.res:hover,.res.on{background:rgba(255,255,255,.9)}
+.res .pill{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.res .pill.ep{background:#e4f6fb;color:#1f8fae}
+.res b{display:block;font-size:14px;font-weight:700}.res small{color:var(--muted);font-size:12px}
+.res-empty{padding:12px;color:var(--muted);font-size:13px}
+body.reading #top{opacity:0;transform:translateY(-12px);pointer-events:none}
+body.reading #top>*{pointer-events:none}
+#back{position:fixed;top:22px;left:28px;z-index:11;border-radius:14px;padding:11px 18px;font-size:15px;font-weight:500;cursor:pointer;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.35s}
+body.reading #back{opacity:1;transform:none;pointer-events:auto}
+@media(max-width:980px){
+  #top{grid-template-columns:1fr;gap:10px;padding:12px}
+  .brand{padding:8px 14px}.brand h1{font-size:19px}.brand .sub{font-size:11.5px}
+  nav#nav{justify-self:stretch;overflow-x:auto;scrollbar-width:none}nav#nav::-webkit-scrollbar{display:none}
+  nav#nav button{padding:7px 12px;font-size:14px}
+  .search{justify-self:stretch;width:100%}
+  #back{top:12px;left:12px;padding:8px 14px}
+}
+/* 3D 疊層：標籤、說明卡、提示 */
+#overlay{position:fixed;inset:0;pointer-events:none;z-index:5}
+#overlay svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;border-radius:12px;padding:6px 14px;font-weight:700;font-size:15px;transition:opacity .3s,background .2s;opacity:0;pointer-events:none}
+.tag.show{opacity:1;pointer-events:auto}
+.tag::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg);border-right:1px solid rgba(255,255,255,.75);border-bottom:1px solid rgba(255,255,255,.75)}
+.tag.face{cursor:pointer;font-size:14px;color:var(--ink2)}
+.tag.face.on{font-size:16.5px;color:var(--ink);background:var(--glass2)}
+.tag.face .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--holo);margin-left:6px;vertical-align:middle;box-shadow:0 0 0 3px rgba(51,191,224,.2)}
+.tag.zone{font-size:13px;padding:4px 12px;cursor:pointer;border-left:3px solid var(--c)}
+.tag.zone.on{background:#fff}
+.tag.isle{font-size:15.5px;cursor:pointer}
+.tag.ep{font-size:10.5px;padding:1px 6px;border-radius:6px;font-weight:700;transform:translate(-50%,-150%)}
+.tag.ep::after{display:none}
+.callout{position:absolute;width:176px;border-radius:12px;padding:9px 12px 10px;opacity:0;transition:opacity .3s;cursor:pointer;pointer-events:none}
+.callout.show{opacity:1;pointer-events:auto}
+.callout.hot{background:#fff;outline:2px solid rgba(201,121,43,.35)}
+.callout b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callout small{display:block;font-size:11.5px;color:var(--muted);margin:1px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callout .meter{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink2)}
+.callout .meter i{flex:1;height:4px;border-radius:4px;background:rgba(0,0,0,.08);position:relative;overflow:hidden}
+.callout .meter i::before{content:"";position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#b98a5e,#8a6a4a);border-radius:4px}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;border-radius:999px;padding:9px 20px;font-size:14px;color:var(--ink2);white-space:nowrap;transition:opacity .35s}
+body.reading #hint{opacity:0}
+#tip{position:fixed;z-index:12;pointer-events:none;max-width:300px;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.55;display:none}
+#tip b{display:block;font-size:14.5px}#tip small{color:var(--muted)}
+#tip.show{display:block}
+@media(max-width:980px){.callout{display:none}.tag.ep{display:none}#hint{font-size:12px;bottom:14px}.tag{font-size:13px}.tag.face.on{font-size:14px}}
+/* 抽屜 */
+#drawer{position:fixed;z-index:20;top:28px;right:28px;bottom:28px;width:var(--drawer-w);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;
+  background:rgba(250,248,244,.84);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 30px 80px rgba(60,40,20,.22);transform:translateX(calc(100% + 40px));transition:transform .55s cubic-bezier(.2,.8,.2,1),width .45s,left .45s}
 body.reading #drawer{transform:none}
-#drawer .top{display:flex;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--paper-line);flex-wrap:wrap}
-#drawer .top .ttl{font-family:var(--serif);font-weight:900;font-size:15px;flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pbtn{border:1px solid var(--paper-line);background:#fff;color:var(--paper-ink);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
-.pbtn:hover{border-color:var(--accent)}
-.pbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-#find{flex:1;min-width:140px;max-width:280px;padding:7px 14px;border:1px solid var(--paper-line);border-radius:999px;font-size:13.5px;background:#fff;color:var(--paper-ink)}
-#find-count{font-size:12px;color:var(--paper-muted)}
-#progress{height:3px;background:var(--accent);width:0}
-#body{flex:1;overflow:auto;padding:24px 28px 60px;scroll-behavior:smooth}
-@media(max-width:600px){#body{padding:18px 16px 60px}}
-.reader{display:grid;grid-template-columns:210px 1fr;gap:24px;align-items:start}
-@media(max-width:860px){.reader{grid-template-columns:1fr}.toc{position:static!important;max-height:200px}}
-.toc{position:sticky;top:0;border:1px solid var(--paper-line);border-radius:14px;padding:14px 14px;font-size:13px;max-height:calc(100vh - 140px);overflow:auto;background:#fff}
-.toc strong{display:block;margin-bottom:6px;font-family:var(--serif)}
-.toc a{display:block;color:var(--paper-muted);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.5}
-.toc a.lv3{padding-left:20px;font-size:12px}.toc a:hover{color:var(--paper-ink)}
-.toc a.active{background:var(--hl);color:var(--paper-ink);font-weight:700}
-article{min-width:0;line-height:1.85;font-size:15.5px}
-article h1{font-family:var(--serif);font-size:26px;line-height:1.4;margin-top:0}
-article h2{font-family:var(--serif);font-size:20px;margin-top:1.8em;padding-top:.5em;border-top:1px solid var(--paper-line);scroll-margin-top:10px}
-article h3{font-size:16.5px;margin-top:1.4em;scroll-margin-top:10px}
-article table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
-article th,article td{border:1px solid var(--paper-line);padding:6px 10px;text-align:left}
-article code{background:#f1e9d6;padding:1px 5px;border-radius:4px}
-article blockquote{border-left:4px solid var(--gold);margin-left:0;padding:4px 0 4px 14px;color:var(--paper-muted)}
-article a{color:var(--accent)}
-mark{background:#ffb020;color:#2a2419;border-radius:2px;padding:0 1px}
-.empty{color:var(--paper-muted);text-align:center;padding:60px 0}
-/* 產業鏈與清單 */
-.chain{display:flex;gap:0;overflow-x:auto;padding:6px 2px 10px}
-.stage-col{flex:1;min-width:160px;padding:0 10px;position:relative}
-.stage-col:not(:last-child)::after{content:"➜";position:absolute;right:-10px;top:34px;color:var(--accent);font-size:18px}
-.stage-col h3{text-align:center;margin:0 0 2px;font-family:var(--serif)}
-.stage-col p{text-align:center;color:var(--paper-muted);font-size:12px;margin:0 0 12px}
-.node{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--paper-line);border-left:5px solid var(--c,var(--accent));border-radius:10px;padding:8px 11px;margin-bottom:8px;cursor:pointer;color:var(--paper-ink);font-size:13.5px;line-height:1.5}
-.node:hover{border-color:var(--c,var(--accent))}.node b{color:var(--accent)}
-.node small{display:block;color:var(--paper-muted);font-size:12px}
-.list h2{font-family:var(--serif);font-size:18px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
-.list h2:first-child{margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.lead{color:var(--paper-muted);font-size:13.5px;margin:0 0 16px}
+#drawer.full{width:calc(100vw - 56px)}
+@media(max-width:980px){
+  #drawer,#drawer.full{left:0;right:0;bottom:0;top:auto;height:74vh;width:auto;border-radius:22px 22px 0 0;transform:translateY(102%)}
+  #drawer.full{height:calc(100vh - 8px)}
+  #drawer .grab{display:block}
+}
+.grab{display:none;width:44px;height:5px;border-radius:5px;background:rgba(0,0,0,.15);margin:8px auto 0}
+.dhead{display:flex;align-items:center;gap:10px;padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+.dhead .ttl{flex:1;font-size:17px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dhead .ttl span{color:var(--muted);font-weight:500}
+.ibtn{border:0;background:transparent;width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;flex:none}
+.ibtn:hover{background:rgba(0,0,0,.05)}
+.ibtn svg{width:20px;height:20px}
+#dbody{flex:1;overflow:auto;padding:22px 26px 30px;scroll-behavior:smooth}
+#dbody::-webkit-scrollbar{width:8px}#dbody::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:8px}
+.dfoot{border-top:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.dfoot .note{width:100%;text-align:center;color:var(--muted);font-size:12.5px}
+#progress{height:3px;background:linear-gradient(90deg,var(--accent),#e9a85f);width:0;transition:width .1s}
+@media(max-width:600px){#dbody{padding:16px 16px 26px}.dhead{padding:12px 16px}}
+/* 抽屜內元件 */
+.card{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:18px}
+.hero{display:flex;gap:22px;align-items:flex-start}
+.hero .cover{width:116px;flex:none;border-radius:6px;box-shadow:0 10px 24px rgba(30,20,10,.25),0 1px 0 rgba(255,255,255,.4) inset;aspect-ratio:165/235;object-fit:cover}
+.hero .badge{width:116px;flex:none;aspect-ratio:1;border-radius:18px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:26px;line-height:1.1;text-align:center;box-shadow:0 10px 24px rgba(30,20,10,.18)}
+.hero .badge small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.hero h2{font-size:24px;line-height:1.35;margin:0 0 4px;font-weight:900}
+.hero .by{color:var(--ink2);font-size:14.5px}
+.hero .prog{margin:12px 0 4px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.hero .prog svg{width:18px;height:18px;flex:none}
+.bar{height:5px;border-radius:5px;background:rgba(0,0,0,.07);max-width:280px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#d9a36b,#b9783c);border-radius:5px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tags span,.tags button{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.7);color:var(--ink2)}
+.tags button{cursor:pointer}.tags button:hover{border-color:var(--accent);color:var(--accent)}
+.hero-split{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+@media(max-width:700px){.hero-split{grid-template-columns:1fr}.hero .cover,.hero .badge{width:86px}.hero h2{font-size:19px}}
+.minichain{display:grid;grid-template-columns:auto 22px auto 22px auto;align-items:center;font-size:13px;padding-left:22px;border-left:1px solid var(--line)}
+@media(max-width:700px){.minichain{padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}}
+.minichain .col{display:flex;flex-direction:column;gap:6px;align-items:center}
+.minichain .lab{font-size:12px;color:var(--muted)}
+.minichain .lab.act{color:var(--accent);font-weight:700}
+.minichain button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.minichain button.act{background:var(--accent-soft);border-color:rgba(201,121,43,.5);color:#8a4f16;font-weight:700}
+.minichain button:disabled{opacity:.35;cursor:default}
+.minichain .arr{color:var(--muted);text-align:center}
+.insight{background:linear-gradient(180deg,#fdf6ee,#fbf2e6);border:1px solid rgba(201,121,43,.25)}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;margin:0 0 14px}
+.sec-title small{font-weight:500;color:var(--muted);font-size:12.5px}
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.icards.one{grid-template-columns:1fr}
+.icard{display:flex;gap:12px;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:14px;padding:13px 15px;cursor:pointer;transition:transform .15s,box-shadow .15s;font-size:inherit}
+.icard:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(70,50,25,.1)}
+.icard .n{flex:none;width:22px;height:22px;border-radius:50%;background:#c58a52;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.icard b{display:block;font-size:15px;margin-bottom:3px;line-height:1.45}
+.icard p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.links .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--line2)}
+.links .row:first-of-type{border-top:0;padding-top:0}
+.links .row p{margin:4px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.65}
+.links .row small{color:var(--muted);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--holo);color:#167f9b}
+.chip.book:hover{border-color:var(--accent);color:var(--accent)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--holo))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.empty-link{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.bcard{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:14px;padding:13px 15px;cursor:pointer;font-size:inherit;border-left:4px solid var(--c,#c58a52)}
+.bcard:hover{box-shadow:0 6px 16px rgba(70,50,25,.1)}
+.bcard b{display:block;font-size:14.5px;line-height:1.45}
+.bcard small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.55}
+.chapbar{position:sticky;top:-22px;z-index:2;background:rgba(250,248,244,.95);margin:0 -26px 10px;padding:12px 26px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.chapbar .chaps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;flex:1;padding-bottom:2px}
+.chapbar .chaps button{flex:none;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:6px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chapbar .chaps button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chapbar input{width:150px;flex:none;border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font-size:13px;background:#fff;font-family:inherit}
+#find-count{font-size:12px;color:var(--muted);flex:none}
+@media(max-width:600px){.chapbar{margin:0 -16px 10px;padding:10px 16px;top:-16px}.chapbar input{width:96px}}
+article{font-size:15.5px;line-height:1.9;color:#2f2b26}
+article h1{font-size:22px;line-height:1.45}
+article h2{font-size:19px;margin:1.8em 0 .6em;padding-left:12px;border-left:4px solid var(--accent);scroll-margin-top:70px;line-height:1.5}
+article h3{font-size:16px;margin-top:1.4em;scroll-margin-top:70px}
+article table{border-collapse:collapse;width:100%;font-size:13.5px;display:block;overflow-x:auto}
+article th,article td{border:1px solid var(--line2);padding:6px 10px;text-align:left;vertical-align:top}
+article th{background:rgba(255,255,255,.7)}
+article code{background:rgba(0,0,0,.05);padding:1px 5px;border-radius:4px}
+article blockquote{border-left:3px solid #d9b08a;margin-left:0;padding:2px 0 2px 14px;color:var(--ink2)}
+article a{color:#a85f1d}
+mark{background:#ffd36b;color:#2a2419;border-radius:2px;padding:0 1px}
+mark.cur{background:#ff9d3b}
+.pbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn.ghost{background:transparent;font-weight:500}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);border:0;background:var(--accent-soft);border-radius:999px;padding:5px 12px;cursor:pointer;margin-bottom:14px;font-weight:700}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;overflow-x:auto}
+.chain .stage{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:14px 10px}
+.chain .stage.hot{border-color:rgba(201,121,43,.5);background:var(--accent-soft)}
+.chain h3{margin:0;text-align:center;font-size:16px}
+.chain .stage>p{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 12px}
+.chain .bcard{margin-bottom:8px;padding:9px 11px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.lead{color:var(--ink2);font-size:14px;margin:0 0 16px;line-height:1.7}
+.loading{color:var(--muted);text-align:center;padding:40px 0}
 </style>
 </head>
 <body>
-<div id="loader"><div class="box"><h1>深夜書房</h1><p>點亮檯燈中…</p><div class="bar"><i id="bar"></i></div></div></div>
+<div id="loader"><div class="box glass"><h1>深夜書房</h1><p>整理書塔中…</p><div class="bar"><i id="lbar"></i></div></div></div>
 <div id="scene"></div>
-<div id="labels"></div>
-<div id="tip"></div>
-<header>
-  <div class="brand"><h1>深夜<span>書房</span></h1><div class="sub" id="sub">讀書筆記</div></div>
-  <nav id="nav">
-    <button data-go="room">全景</button>
-    <button data-go="shelf">書櫃</button>
-    <button data-go="island">科技島</button>
-    <button data-go="chain">產業鏈</button>
-    <button data-go="suggestions">後續建議</button>
-    <button data-go="list">清單</button>
+<div id="overlay"><svg id="lines"></svg></div>
+<div id="tip" class="glass"></div>
+<header id="top">
+  <div class="brand glass"><h1>深夜書房</h1><div class="sub" id="sub">讀書筆記</div></div>
+  <nav id="nav" class="glass">
+    <button data-go="room">全景</button><button data-go="tower">旋轉書塔</button><button data-go="island">科技島</button>
+    <button data-go="chain">產業鏈</button><button data-go="suggestions">後續建議</button><button data-go="list">清單</button>
   </nav>
-  <div class="search"><input id="q" type="search" placeholder="搜尋書名、作者、分類…" autocomplete="off"><span class="count" id="qcount"></span></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" class="glass" type="search" placeholder="搜尋書名、作者、分類…" autocomplete="off" aria-label="搜尋筆記">
+    <div id="results" class="glass" role="listbox"></div>
+  </div>
 </header>
-<div id="hint">拖曳旋轉・滾輪縮放・點書本或島上旗標開啟筆記</div>
+<button id="back" class="glass" onclick="App.back()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>返回全景</span></button>
+<div id="hint" class="glass">拖曳旋轉書塔切換分類・滾輪縮放・點擊書籍或島嶼展開閱讀筆記</div>
 <aside id="drawer" aria-label="筆記">
-  <div class="top" id="dtop"></div>
+  <div class="grab"></div>
+  <div class="dhead"><div class="ttl" id="dttl"></div>
+    <button class="ibtn" title="展開／縮回" onclick="App.toggleFull()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ibtn" title="關閉（Esc）" onclick="App.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
   <div id="progress"></div>
-  <div id="body"></div>
+  <div id="dbody"></div>
+  <div class="dfoot" id="dfoot"></div>
 </aside>
 
 <script>
-/* ============ 資料與路由（不依賴 3D，WebGL 失敗時仍可用） ============ */
-const ZONES={'光通訊港':[218,221,224,227,228,229,230],'封裝工廠區':[211,213,222,232],'AI機櫃城市':[212,214,215,225],
-  '散熱山脈':[216,223,234],'電源發電廠':[210,217,220],'材料礦區':[219,226,231],'太空站':[233]};
-const ZONE_COL={'光通訊港':'#35b5c9','封裝工廠區':'#e08a3c','AI機櫃城市':'#7d6cf0','散熱山脈':'#7fc8e8','電源發電廠':'#f2c84b','材料礦區':'#c45c8a','太空站':'#b8b8d0'};
-const CHAIN=[{name:'材料',desc:'上游原料與基板',eps:[218,219,226,231]},{name:'設備',desc:'封裝與測試設備',eps:[213,227]},
-  {name:'零組件',desc:'光模組、散熱、電源元件',eps:[211,216,217,220,221,222,223,224,228,229,232]},
-  {name:'系統',desc:'AI 機櫃、晶片與架構',eps:[210,212,214,215,225,230]},{name:'終端',desc:'雲端與太空應用',eps:[233,234]}];
-let books=[],meta={};
+/* ======================================================================
+   資料、路由與抽屜（不依賴 3D；WebGL 失敗時一樣可用）
+
+   跨視角連動規則（書 ↔ 島）
+   1. 開啟一本書：書塔轉到該書所在的面（取最短旋轉方向），書本拉出；
+      科技島上與它有關聯的分區／集數旗標發光。抽屜列出關聯與理由，點了直接跳過去。
+   2. 開啟分區或單集：鏡頭飛到科技島、該分區放大、其他分區淡出；
+      有關聯的書在書塔上發光，若在背面，書塔頂端該面的標籤會出現藍點。
+   3. 關聯只取 links.json 中有證據的條目；沒有關聯就明說，不硬湊。
+   4. 從關聯跳轉後，抽屜頂端出現「回到〈上一個〉」；瀏覽器上一頁也能退回。
+   ====================================================================== */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const epBook=n=>books.find(b=>b.shortTitle.startsWith('《產經希引力》EP.'+n+' '));
-const epName=b=>b.shortTitle.replace(/^《產經希引力》EP\.\d+ /,'');
-const epNum=b=>+(b.shortTitle.match(/EP\.(\d+)/)||[])[1];
-const zoneOf=n=>Object.keys(ZONES).find(z=>ZONES[z].includes(n));
-const byFile=f=>books.find(b=>b.noteFile===f);
-const isEp=b=>b.shortTitle.startsWith('《產經希引力》');
-const go=r=>{location.hash='#/'+r};
-const noteRoute=b=>'note/'+encodeURIComponent(b.noteFile);
-window.App={go,stage:null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let books=[],meta={},L={},LINKS=[];
+const D={};   // 衍生索引
+window.App={stage:null};
 
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('reading'))closeDrawer()});
-let lastView='room';
-function closeDrawer(){go(lastView)}
-function setNav(r){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===r))}
+async function loadData(){
+  const [m,l,k]=await Promise.all(['books.json','layout.json','links.json'].map(u=>fetch(u).then(r=>r.json())));
+  meta=m;books=m.books;L=l;LINKS=k.links;
+  D.byTitle=Object.fromEntries(books.map(b=>[b.shortTitle,b]));
+  D.byFile=Object.fromEntries(books.map(b=>[b.noteFile,b]));
+  D.ep=n=>books.find(b=>b.shortTitle.startsWith('《產經希引力》EP.'+n+' '));
+  D.isEp=b=>b.shortTitle.startsWith('《產經希引力》');
+  D.epNum=b=>+(b.shortTitle.match(/EP\.(\d+)/)||[])[1];
+  D.epName=b=>b.shortTitle.replace(/^《產經希引力》EP\.\d+ /,'');
+  D.zoneOf=n=>Object.keys(L.zones).find(z=>L.zones[z].eps.includes(n));
+  D.stageOf=n=>L.chain.findIndex(s=>s.eps.includes(n));
+  D.isVideo=b=>/影片|教學|攻略/.test(b.noteFile);
+  D.face={};D.coverIdx={};let i=0;
+  L.faces.forEach((f,k)=>f.books.forEach(t=>{D.face[t]=k;D.coverIdx[t]=i++}));
+  D.cover=t=>L.covers[D.coverIdx[t]%L.covers.length];
+  const nb=books.filter(b=>!D.isEp(b)).length;
+  $('#sub').textContent=`${nb} 本書與影片・《產經希引力》${books.length-nb} 集・${meta.totalNoteLines.toLocaleString()} 行筆記`;
+}
+/* ---- 關聯查詢（雙向） ---- */
+function linksOfBook(title){return LINKS.filter(l=>l.book===title)}
+function linkTouches(l,zone,ep){            // 這條關聯是否涵蓋某分區／某集
+  const t=l.target;
+  if(t.type==='island')return true;
+  if(t.type==='zone')return zone?t.zone===zone:(ep?D.zoneOf(ep)===t.zone:false);
+  if(t.type==='eps')return ep?t.eps.includes(ep):(zone?t.eps.some(n=>D.zoneOf(n)===zone):false);
+}
+function booksLinkedTo({zone,ep}){return LINKS.filter(l=>linkTouches(l,zone,ep))}
+function targetsOfBook(title){              // 給 3D：該書關聯到的分區與集數
+  const zones=new Set(),eps=new Set();
+  for(const l of linksOfBook(title)){const t=l.target;
+    if(t.type==='island')Object.keys(L.zones).forEach(z=>zones.add(z));
+    if(t.type==='zone')zones.add(t.zone);
+    if(t.type==='eps')t.eps.forEach(n=>{eps.add(n);zones.add(D.zoneOf(n))});}
+  return {zones:[...zones],eps:[...eps]};
+}
 
+/* ---- 封面（3D 書本與抽屜共用） ---- */
+function drawCover(b,w=512){
+  const h=Math.round(w*235/165),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  const col=D.cover(b.shortTitle);const u=w/512;
+  g.fillStyle=col;g.fillRect(0,0,w,h);
+  const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'rgba(255,255,255,.14)');gr.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,22*u,h);                 // 書背摺痕
+  // 依分類畫不同的幾何紋樣
+  g.save();g.globalAlpha=.18;g.strokeStyle='#fff';g.lineWidth=3*u;const k=D.face[b.shortTitle]??0;
+  if(k===0){for(let i=0;i<7;i++){g.beginPath();g.moveTo(60*u,h*.78-i*28*u);g.lineTo(w-40*u,h*.62-i*40*u+(i%2)*30*u);g.stroke()}}
+  else if(k===1){for(let i=1;i<6;i++){g.beginPath();g.arc(w*.72,h*.72,i*34*u,0,Math.PI*2);g.stroke()}}
+  else if(k===2){for(let i=0;i<5;i++){g.strokeRect(w*.5-i*30*u,h*.6-i*30*u,i*60*u+40*u,i*60*u+40*u)}}
+  else{for(let i=0;i<9;i++)for(let j=0;j<5;j++){g.beginPath();g.arc(w*.38+i*34*u,h*.55+j*34*u,4*u,0,Math.PI*2);g.fill()}}
+  g.restore();
+  g.fillStyle='rgba(255,255,255,.75)';g.font=`700 ${20*u}px "Noto Sans TC",sans-serif`;g.fillText(b.category.split('・').slice(-1)[0],54*u,64*u);
+  g.fillStyle='#fff';const title=b.shortTitle;let fs=64*u;const maxW=w-100*u;
+  const wrap=fs=>{g.font=`900 ${fs}px "Noto Serif TC","Noto Sans TC",serif`;const lines=[];let cur='';
+    for(const ch of title.match(/[A-Za-z0-9.\-]+ ?|./gu)){if(g.measureText(cur+ch).width>maxW&&cur){lines.push(cur.trim());cur=ch.trimStart()}else cur+=ch}
+    if(cur.trim())lines.push(cur.trim());return lines};
+  let lines=wrap(fs);while(lines.length>4&&fs>30){fs-=4;lines=wrap(fs)}
+  lines.forEach((ln,i)=>g.fillText(ln,54*u,130*u+i*fs*1.22));
+  g.font=`500 ${22*u}px "Noto Sans TC",sans-serif`;g.fillStyle='rgba(255,255,255,.85)';
+  g.fillText(b.author.length>16?b.author.slice(0,16)+'…':b.author,54*u,h-60*u);
+  if(D.isVideo(b)){g.fillStyle='rgba(255,255,255,.9)';g.beginPath();const x=w-80*u,y=h-70*u;g.moveTo(x-14*u,y-18*u);g.lineTo(x+18*u,y);g.lineTo(x-14*u,y+18*u);g.fill()}
+  return c;
+}
+
+/* ---- 路由：#/room #/tower #/tower/2 #/island #/zone/光通訊港 #/note/<檔名> #/chain #/list #/suggestions ---- */
+const go=r=>{if(location.hash!=='#/'+r)location.hash='#/'+r;else route()};
+App.go=go;
+let view='room',history_=[],current='';
+const VIEW_NAME={room:'全景',tower:'旋轉書塔',island:'科技島'};
+function parse(h){h=decodeURIComponent((h||location.hash).replace(/^#\/?/,''))||'room';const i=h.indexOf('/');return i<0?[h,'']:[h.slice(0,i),h.slice(i+1)]}
+function setNav(k){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===k))}
+function setReading(on){document.body.classList.toggle('reading',on);App.stage?.setInset(on)}
 async function route(){
-  const h=decodeURIComponent(location.hash.replace(/^#\/?/,''))||'room';
-  const [kind,...rest]=h.split('/');const arg=rest.join('/');
-  if(['room','shelf','island'].includes(kind)){
-    lastView=kind;setNav(kind);document.body.classList.remove('reading');
-    App.stage?.fly(kind);App.stage?.select(null);return;
+  const [kind,arg]=parse();const key=kind+'/'+arg;
+  if(key!==current){history_.push(current);if(history_.length>30)history_.shift();current=key}
+  const S=App.stage;
+  if(kind==='room'||kind==='tower'||kind==='island'){
+    view=kind;setNav(kind);setReading(false);S?.fly(kind);S?.focus({});
+    if(kind==='tower'&&arg!==''&&!isNaN(+arg))S?.rotateToFace(((+arg%4)+4)%4);
+    return;
   }
-  document.body.classList.add('reading');
-  if(kind==='note'){const b=byFile(arg);setNav(b&&isEp(b)?'island':'shelf');
-    if(b){App.stage?.fly(isEp(b)?'island':'shelf');App.stage?.select(b.shortTitle)}
-    lastView=b&&isEp(b)?'island':'shelf';return openNote(arg,b)}
-  App.stage?.select(null);
-  setNav(kind);
-  if(kind==='chain'){lastView='island';App.stage?.fly('island');return showChain()}
-  if(kind==='suggestions')return openNote('suggestions.md',null);
-  return showList();
+  setReading(true);
+  if(kind==='note'){
+    const b=D.byFile[arg];
+    if(!b){setNav('');return drawerMissing(arg)}
+    if(D.isEp(b)){const n=D.epNum(b),z=D.zoneOf(n);view='island';setNav('island');
+      S?.fly('island');S?.focus({zone:z,ep:n,books:booksLinkedTo({ep:n}).map(l=>l.book)});return epDrawer(b)}
+    view='tower';setNav('tower');S?.fly('tower');
+    const t=targetsOfBook(b.shortTitle);S?.focus({book:b.shortTitle,zones:t.zones,eps:t.eps});return bookDrawer(b);
+  }
+  if(kind==='zone'&&L.zones[arg]){view='island';setNav('island');S?.fly('island');
+    S?.focus({zone:arg,books:booksLinkedTo({zone:arg}).map(l=>l.book)});return zoneDrawer(arg)}
+  S?.focus({});
+  if(kind==='chain'){setNav('chain');view='island';S?.fly('island');return chainDrawer(+arg)}
+  if(kind==='suggestions'){setNav('suggestions');return noteDrawer('suggestions.md','後續建議')}
+  setNav('list');return listDrawer();
 }
 addEventListener('hashchange',route);
+App.back=()=>go(view==='room'?'room':view);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#results').classList.contains('show'))return hideResults();if(document.body.classList.contains('reading'))App.back()}
+});
+App.toggleFull=()=>{$('#drawer').classList.toggle('full');App.stage?.setInset(true)};
 
-function topbar(title,extra=''){
-  $('#dtop').innerHTML=`<button class="pbtn" onclick="closeDrawer()" title="Esc">✕ 回書房</button><div class="ttl">${esc(title)}</div>${extra}`;
-  $('#progress').style.width='0';
+/* ---- 抽屜骨架 ---- */
+function shell(title,body,foot=''){
+  $('#dttl').innerHTML=title;$('#back span').textContent='返回'+(VIEW_NAME[view]||'全景');
+  const prev=history_[history_.length-1]||'';let crumb='';
+  const [pk,pa]=prev.split(/\/(.*)/s);
+  if(pk==='note'&&D.byFile[pa]&&!current.endsWith(pa))crumb=`<button class="crumb" onclick="history.back()">← 回到《${esc(D.byFile[pa].shortTitle.replace(/^《產經希引力》/,''))}》</button>`;
+  if(pk==='zone'&&!current.endsWith(pa))crumb=`<button class="crumb" onclick="history.back()">← 回到 ${esc(pa)}</button>`;
+  $('#dbody').innerHTML=crumb+body;$('#dfoot').innerHTML=foot;$('#dfoot').style.display=foot?'':'none';
+  $('#dbody').style.scrollBehavior='auto';$('#dbody').scrollTop=0;$('#dbody').style.scrollBehavior='';$('#progress').style.width='0';
 }
-function showList(){
-  topbar('全部筆記清單');
-  const groups={};
-  books.filter(b=>!isEp(b)).forEach(b=>{const g=b.category.split('・')[0];(groups[g]=groups[g]||[]).push(b)});
-  $('#body').innerHTML=`<div class="list"><p class="lead">共 ${meta.bookCount} 項筆記・${meta.totalNoteLines.toLocaleString()} 行。書本放在書櫃上，《產經希引力》各集放在書桌上的科技島。</p>`+
-    Object.entries(groups).map(([g,list])=>`<h2>📚 ${esc(g)}</h2><div class="grid">`+list.map(b=>
-      `<button class="node" onclick="App.go('${noteRoute(b)}')"><b>${esc(b.shortTitle)}</b><small>${esc(b.author)}・${esc(b.category)}・${b.noteLines} 行</small></button>`).join('')+'</div>').join('')+
-    Object.entries(ZONES).map(([z,ns])=>`<h2>🏝 ${z}</h2><div class="grid">`+ns.map(n=>{const b=epBook(n);return b?
-      `<button class="node" style="--c:${ZONE_COL[z]}" onclick="App.go('${noteRoute(b)}')"><b>EP.${n}</b> ${esc(epName(b))}<small>${esc(b.category)}・${b.noteLines} 行</small></button>`:''}).join('')+'</div>').join('')+'</div>';
-  $('#body').scrollTop=0;
-}
-function showChain(){
-  topbar('《產經希引力》產業鏈',`<button class="pbtn" onclick="App.go('island')">🏝 看科技島</button>`);
-  $('#body').innerHTML='<p class="lead">依供應鏈上下游排列：材料 → 設備 → 零組件 → 系統 → 終端。顏色對應科技島上的分區。</p><div class="chain">'+CHAIN.map(s=>
-    `<div class="stage-col"><h3>${s.name}</h3><p>${s.desc}</p>`+s.eps.map(n=>{const b=epBook(n);return b?
-      `<button class="node" style="--c:${ZONE_COL[zoneOf(n)]}" onclick="App.go('${noteRoute(b)}')"><b>EP.${n}</b> ${esc(epName(b))}<small>${zoneOf(n)}</small></button>`:''}).join('')+'</div>').join('')+'</div>';
-  $('#body').scrollTop=0;
-}
+function drawerMissing(f){shell('找不到筆記',`<p class="lead">找不到「${esc(f)}」，可能已改名或移除。</p><button class="pbtn" onclick="App.go('list')">看全部清單</button>`)}
+const icon={check:'<svg viewBox="0 0 24 24" fill="#5a9a63"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5" stroke="#fff" stroke-width="2.2" fill="none"/></svg>'};
 
-/* ---- 閱讀器：章節目錄、捲動追蹤、書內搜尋 ---- */
+/* ---- 從筆記擷取「核心觀點」：只取筆記原文，不另行生成 ---- */
+const plain=s=>s.replace(/\*\*|__|`/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').trim();
+const clip=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
+function headsOf(md){const out=[];let i=0;
+  for(const t of marked.lexer(md))if(t.type==='heading'&&(t.depth===2||t.depth===3))out.push({lv:t.depth,text:plain(t.text),id:'sec-'+i++});
+  return out}
+function insightsOf(md,isEp){
+  // 逐行掃描：章節＝最近的 h2/h3（不含「核心觀念」這類小標），抓該章的核心觀念／主旨／核心結論／產業趨勢論點
+  const LABEL=/^(核心(觀念|概念|主張|重點|結論|命題)|限制與提醒|書中經驗|主旨|判斷邏輯|操作規則|圖表判讀|注意事項|可執行|主要論點|重要例子|觀點與限制|術語|方法|例子)/;
+  const SKIP=/目錄|推薦|致謝|注釋|彩蛋|各界|版權|閱讀(資訊|進度)|書籍資訊|出版|提及公司|關鍵數據|風險|一句話結論|分段筆記|逐章筆記/;
+  const split=t=>{t=plain(t);const m=t.match(/^\*?\*?(.{2,26}?)\*?\*?[：:]\s*(.+)$/)||t.match(/^(.{6,24}?)[，；。]\s*(.+)$/);
+    return m?{t:m[1],d:m[2]}:{t:clip(t,22),d:t}};
+  const out=[],used=new Set(),firsts=[];let hi=-1,chap=null,inList=null,pending=false;
+  const push=(title,text)=>{if(!chap||used.has(chap.id)||!text||out.length>=4)return;used.add(chap.id);out.push({t:title,d:plain(text),id:chap.id})};
+  for(const line of md.split('\n')){
+    const h=line.match(/^(#{2,4})\s+(.+)/);
+    if(h){const lv=h[1].length,txt=plain(h[2]);if(lv<=3)hi++;
+      if(LABEL.test(txt)&&!(lv===2&&/核心結論|核心論點/.test(txt))){pending=/^(核心|主旨)/.test(txt);continue}
+      if(lv<=3){chap={id:'sec-'+hi,title:txt.replace(/^(第\s*[\d一二三四五六七八九十百]+\s*[章課堂講部篇節]|Part\s*\d+|PART\s*\d+)\s*[：:、　 ]?\s*/,'').replace(/^.*?[／/]\s*/,'').replace(/[〈〉《》]/g,'').slice(0,26)||txt,first:null,skip:SKIP.test(txt),list:/產業趨勢論點|核心結論|核心論點/.test(txt)};pending=false}
+      continue}
+    if(!chap||chap.skip)continue;
+    if(chap.list){const m=line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)/);
+      if(m&&out.length<4){const x=split(m[1]);out.push({t:x.t,d:x.d,id:chap.id})}continue}
+    if(isEp)continue;
+    if(!chap.first){const fb=line.match(/^\s*[-*]\s+(.{12,})/);if(fb){chap.first=fb[1];firsts.push(chap)}}
+    let m=line.match(/^\s*[-*]\s+(?:\*\*)?(?:核心(?:觀念|概念|主張|重點)?|主旨)(?:\*\*)?[：:]\s*(.*)$/);
+    if(m){if(m[1].trim())push(chap.title,m[1]);else pending=true;continue}
+    if(pending){m=line.match(/^\s*[-*]\s+(.+)/);if(m){push(chap.title,m[1]);pending=false}}
+  }
+  if(out.length<3)for(const c of firsts){if(out.length>=4)break;if(used.has(c.id))continue;used.add(c.id);out.push({t:c.title,d:plain(c.first),id:c.id})}   // 後備一：各章第一個條目
+  out.sort((a,b)=>+a.id.slice(4)-+b.id.slice(4));
+  if(!out.length){  // 後備二：取前幾個粗體開頭的條目
+    let hj=-1,cid='sec-0';for(const line of md.split('\n')){if(/^#{2,3}\s/.test(line)){hj++;cid='sec-'+hj}
+      const m=line.match(/^\s*- \*\*(.{2,24}?)\*\*[：:]\s*(.{10,})$/);if(m&&out.length<4)out.push({t:plain(m[1]),d:plain(m[2]),id:cid})}}
+  return out.slice(0,4);
+}
+function insightCards(list,label){
+  if(!list.length)return'';
+  return `<div class="card insight"><div class="sec-title">💡 ${label}<small>摘自筆記原文</small></div><div class="icards">`+
+    list.map((x,i)=>`<button class="icard" onclick="App.jump('${x.id}')"><span class="n">${i+1}</span><span><b>${esc(clip(x.t,30))}</b><p>${esc(clip(x.d,78))}</p></span></button>`).join('')+'</div></div>';
+}
+App.jump=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+
+/* ---- 筆記正文：章節晶片列＋篇內搜尋＋捲動追蹤 ---- */
 let spy=null;
-async function openNote(path,b){
-  topbar(b?b.title:'後續建議',`<input id="find" type="search" placeholder="在本篇中搜尋（Enter 下一處）"><span id="find-count"></span>`);
-  const body=$('#body');body.innerHTML='<div class="empty">翻頁中…</div>';
-  let md;try{md=await (await fetch(path)).text()}catch{body.innerHTML='<div class="empty">讀取失敗</div>';return}
-  let i=-1;
+function articleBlock(md){
+  const heads=headsOf(md);let i=-1;
   const html=marked.parse(md).replace(/<h([23])>/g,(m,l)=>`<h${l} id="sec-${++i}">`);
-  const heads=[...md.matchAll(/^(#{2,3})\s+(.+)$/gm)].map((m,j)=>({lv:m[1].length,text:m[2].replace(/[*_`]/g,'').trim(),id:'sec-'+j}));
-  const toc=heads.length?`<nav class="toc"><strong>章節目錄</strong>${heads.map(h=>
-    `<a href="javascript:void 0" class="${h.lv===3?'lv3':''}" data-sec="${h.id}">${esc(h.text)}</a>`).join('')}</nav>`:'';
-  body.innerHTML=`<div class="reader">${toc}<article id="art">${html}</article></div>`;
-  body.scrollTop=0;
-  body.querySelectorAll('.toc a').forEach(a=>a.onclick=()=>document.getElementById(a.dataset.sec)?.scrollIntoView({behavior:'smooth'}));
-  setupSpy();setupFind();
+  const chaps=heads.filter(h=>h.lv===2);
+  return `<div class="sec-title" style="margin-top:6px">📖 章節筆記・深度解讀</div>
+  <div class="chapbar"><div class="chaps">${chaps.map(h=>`<button data-id="${h.id}" onclick="App.jump('${h.id}')">${esc(clip(h.text,16))}</button>`).join('')}</div>
+  <input id="find" type="search" placeholder="篇內搜尋"><span id="find-count"></span></div><article id="art">${html}</article>`;
 }
-function setupSpy(){
+function wireArticle(){
+  const art=$('#art');if(!art)return;
   if(spy)spy.disconnect();
-  const links={};document.querySelectorAll('.toc a').forEach(a=>links[a.dataset.sec]=a);
-  spy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
-    document.querySelectorAll('.toc a.active').forEach(a=>a.classList.remove('active'));
-    const a=links[e.target.id];if(a){a.classList.add('active');a.scrollIntoView({block:'nearest'})}}),
-    {root:$('#body'),rootMargin:'-5% 0px -80% 0px'});
-  document.querySelectorAll('article h2,article h3').forEach(h=>spy.observe(h));
-}
-function setupFind(){
-  const input=$('#find'),count=$('#find-count'),art=$('#art');const original=art.innerHTML;let marks=[],idx=-1;
-  input.addEventListener('input',()=>{
-    art.innerHTML=original;marks=[];idx=-1;setupSpy();
+  const btn={};document.querySelectorAll('.chaps button').forEach(b=>btn[b.dataset.id]=b);
+  spy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!btn[e.target.id])return;
+    Object.values(btn).forEach(b=>b.classList.remove('on'));btn[e.target.id].classList.add('on');
+    btn[e.target.id].scrollIntoView({block:'nearest',inline:'nearest'})}),{root:$('#dbody'),rootMargin:'-80px 0px -75% 0px'});
+  art.querySelectorAll('h2').forEach(h=>spy.observe(h));
+  const input=$('#find'),count=$('#find-count');const original=art.innerHTML;let marks=[],idx=-1;
+  input.addEventListener('input',()=>{art.innerHTML=original;marks=[];idx=-1;wireSpyOnly();
     const kw=input.value.trim();if(kw.length<2){count.textContent='';return}
     const w=document.createTreeWalker(art,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
-    nodes.forEach(node=>{if(!node.nodeValue.includes(kw))return;const f=document.createDocumentFragment();let rest=node.nodeValue,k;
+    for(const node of nodes){if(!node.nodeValue.includes(kw))continue;const f=document.createDocumentFragment();let rest=node.nodeValue,k;
       while((k=rest.indexOf(kw))>=0){f.append(rest.slice(0,k));const m=document.createElement('mark');m.textContent=kw;f.append(m);marks.push(m);rest=rest.slice(k+kw.length)}
-      f.append(rest);node.replaceWith(f)});
+      f.append(rest);node.replaceWith(f)}
     count.textContent=marks.length?`${marks.length} 處`:'找不到';if(marks.length)jump(0)});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&marks.length){e.preventDefault();jump((idx+1)%marks.length)}});
-  function jump(i){idx=i;marks.forEach((m,j)=>m.style.background=j===i?'#ff7a1a':'#ffb020');
-    marks[i].scrollIntoView({behavior:'smooth',block:'center'});count.textContent=`${i+1} / ${marks.length}`}
+  function jump(i){marks[idx]?.classList.remove('cur');idx=i;marks[i].classList.add('cur');marks[i].scrollIntoView({behavior:'smooth',block:'center'});count.textContent=`${i+1}/${marks.length}`}
+  function wireSpyOnly(){spy.disconnect();art.querySelectorAll('h2').forEach(h=>spy.observe(h))}
 }
-$('#body').addEventListener('scroll',e=>{const t=e.target,max=t.scrollHeight-t.clientHeight;
-  $('#progress').style.width=(max>0&&$('#art')?t.scrollTop/max*100:0)+'%'},{passive:true});
+$('#dbody').addEventListener('scroll',e=>{const t=e.target,max=t.scrollHeight-t.clientHeight;$('#progress').style.width=(max>0?t.scrollTop/max*100:0)+'%'},{passive:true});
+const mdCache={};
+const getMd=f=>mdCache[f]??=fetch(f).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
 
-/* ---- 全站搜尋：輸入時在 3D 中點亮，Enter 開啟第一筆 ---- */
-function matches(kw){kw=kw.trim().toLowerCase();if(!kw)return[];
-  return books.filter(b=>(b.title+b.shortTitle+b.author+b.category).toLowerCase().includes(kw))}
-$('#q').addEventListener('input',e=>{const m=matches(e.target.value);
-  $('#qcount').textContent=e.target.value.trim()?(m.length||'0'):'';App.stage?.highlight(m.map(b=>b.shortTitle))});
-$('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=matches(e.target.value);
-  if(m.length===1)go(noteRoute(m[0]));else if(m.length){go('list');setTimeout(()=>{
-    const kw=e.target.value.trim();document.querySelectorAll('#body .node').forEach(n=>{if(!n.textContent.toLowerCase().includes(kw.toLowerCase()))n.style.opacity=.3})},50)}});
-
-async function boot(){
-  meta=await (await fetch('books.json')).json();books=meta.books;
-  const nb=books.filter(b=>!isEp(b)).length;
-  $('#sub').textContent=`${nb} 本書與影片・《產經希引力》${books.length-nb} 集・${meta.totalNoteLines.toLocaleString()} 行筆記`;
-  window.dispatchEvent(new Event('data-ready'));
+/* ---- 書的抽屜 ---- */
+function linkRowsForBook(title){
+  const ls=linksOfBook(title);
+  if(!ls.length)return `<p class="empty-link">這本書的筆記與《產經希引力》各集沒有找到有證據的關聯，所以不在科技島上標示。<br>想看產業筆記可以 <a href="#/island">前往科技島</a>。</p>`;
+  return ls.map(l=>{const t=l.target;let chips='';
+    if(t.type==='island')chips=`<button class="chip" onclick="App.go('island')"><i></i>整座科技島（25 集）</button>`;
+    if(t.type==='zone')chips=`<button class="chip" style="--c:${L.zones[t.zone].color}" onclick="App.go('zone/${encodeURIComponent(t.zone)}')"><i></i>${esc(t.zone)}</button>`;
+    if(t.type==='eps')chips=t.eps.map(n=>{const e=D.ep(n),z=D.zoneOf(n);return e?`<button class="chip" style="--c:${L.zones[z].color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><i></i>EP.${n} ${esc(D.epName(e))}</button>`:''}).join('');
+    return `<div class="row"><div style="flex:1"><div class="chips">${chips}</div><p>${esc(l.reason)}</p><small>依據：${esc(l.source)}</small></div></div>`}).join('');
 }
-window.dataReadyP=boot();
+async function bookDrawer(b){
+  const k=D.face[b.shortTitle],face=L.faces[k];
+  const same=face?face.books.filter(t=>t!==b.shortTitle):[];
+  const done=!!b.completedDate;
+  shell(`分類：${esc(face?face.group:'其他')}<span>・${esc(b.category)}</span>`,
+    `<div class="card hero"><img class="cover" alt="" src="${drawCover(b,330).toDataURL('image/jpeg',.9)}">
+      <div style="min-width:0"><h2>${esc(b.title)}</h2><div class="by">${esc(b.author)}・${esc(b.completedDate||'')} 閱讀筆記</div>
+      <div class="prog">${done?icon.check:''}${done?'已讀完 100%':'閱讀中'}・筆記 ${b.noteLines} 行</div><div class="bar"><i style="width:${done?100:50}%"></i></div>
+      <div class="tags">${b.category.split('・').map(s=>`<span>#${esc(s)}</span>`).join('')}<span>#${D.isVideo(b)?'影片':'書籍'}</span></div></div></div>
+    <div id="ins"><div class="loading">讀取筆記中…</div></div>
+    <div class="card links"><div class="sec-title">🏝 跨視角連動・科技島<small>點了直接飛過去</small></div>${linkRowsForBook(b.shortTitle)}</div>
+    <div id="art-wrap"></div>`,
+    same.length?`<span class="note">同一面書塔的其他書（點左側書塔也可切換）</span>`+same.map(t=>{const x=D.byTitle[t];return x?`<button class="pbtn ghost" onclick="App.go('note/${encodeURIComponent(x.noteFile)}')">${esc(t)}</button>`:''}).join(''):'');
+  try{const md=await getMd(b.noteFile);if(current!=='note/'+b.noteFile)return;
+    $('#ins').innerHTML=insightCards(insightsOf(md,false),'精華總結 / 核心觀點');$('#art-wrap').innerHTML=articleBlock(md);wireArticle()}
+  catch{$('#ins').innerHTML='<p class="lead">筆記讀取失敗，請稍後再試。</p>'}
+}
+/* ---- 單集的抽屜 ---- */
+function miniChain(stageIdx){
+  const st=Array.isArray(stageIdx)?stageIdx:[stageIdx];const lo=Math.min(...st),hi=Math.max(...st);
+  const up=L.chain[lo-1],dn=L.chain[hi+1];
+  return `<div class="minichain">
+    <div class="col"><span class="lab">Upstream</span><button ${up?`onclick="App.go('chain/${lo-1}')"`:'disabled'}>${up?esc(up.name):'—'}</button></div><span class="arr">→</span>
+    <div class="col"><span class="lab act">Active Hub</span>${st.map(i=>`<button class="act" onclick="App.go('chain/${i}')">${esc(L.chain[i].name)}</button>`).join('')}</div><span class="arr">→</span>
+    <div class="col"><span class="lab">Downstream</span><button ${dn?`onclick="App.go('chain/${hi+1}')"`:'disabled'}>${dn?esc(dn.name):'—'}</button></div></div>`;
+}
+function linkedBooksBlock(ls,what){
+  if(!ls.length)return `<p class="empty-link">書塔上沒有與${esc(what)}有證據關聯的書。</p>`;
+  const rank={eps:3,zone:2,island:1},best={};
+  for(const l of ls)if(!best[l.book]||rank[l.target.type]>rank[best[l.book].target.type])best[l.book]=l;
+  return '<div class="bgrid">'+Object.values(best).sort((a,b)=>rank[b.target.type]-rank[a.target.type]).map(l=>{const b=D.byTitle[l.book];if(!b)return'';
+    const scope=l.target.type==='island'?'全島適用':l.target.type==='zone'?'分區關聯':'集數關聯';
+    return `<button class="bcard" style="--c:${D.cover(b.shortTitle)}" onclick="App.go('note/${encodeURIComponent(b.noteFile)}')"><b>《${esc(b.shortTitle)}》</b><small>${scope}・${esc(clip(l.reason,64))}</small></button>`}).join('')+'</div>';
+}
+async function epDrawer(b){
+  const n=D.epNum(b),z=D.zoneOf(n),col=L.zones[z].color,si=D.stageOf(n);
+  const sib=L.zones[z].eps.filter(x=>x!==n);
+  shell(`產經希引力・科技島 <span>// ${esc(z)} // EP.${n}</span>`,
+    `<div class="card"><div class="hero-split"><div class="hero"><div class="badge" style="background:${col}"><span><small>EP</small>${n}</span></div>
+      <div style="min-width:0"><h2>${esc(D.epName(b))}</h2><div class="by">${esc(b.author)}・<span id="pub"></span>筆記 ${b.noteLines} 行</div>
+      <div class="tags"><button onclick="App.go('zone/${encodeURIComponent(z)}')">#${esc(z)}</button>${b.category.split('・').slice(1).map(s=>`<span>#${esc(s)}</span>`).join('')}${si>=0?`<span>#${esc(L.chain[si].name)}</span>`:''}</div></div></div>
+      ${si>=0?miniChain(si):''}</div></div>
+    <div id="ins"><div class="loading">讀取筆記中…</div></div>
+    <div class="card links"><div class="sec-title">📚 跨視角連動・書塔</div>${linkedBooksBlock(booksLinkedTo({ep:n}),'這一集')}
+      <div class="sec-title" style="margin:18px 0 10px;font-size:15px">同分區的其他集數</div><div class="chips">${sib.map(x=>{const e=D.ep(x);return e?`<button class="chip" style="--c:${col}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><i></i>EP.${x} ${esc(D.epName(e))}</button>`:''}).join('')||'<span class="empty-link">此分區只有這一集。</span>'}</div></div>
+    <div id="art-wrap"></div>`,
+    `<button class="pbtn" onclick="App.go('zone/${encodeURIComponent(z)}')">🏝 看 ${esc(z)} 全部 ${L.zones[z].eps.length} 集</button><button class="pbtn ghost" onclick="App.go('chain/${si}')">🔗 在產業鏈中的位置</button>`);
+  try{const md=await getMd(b.noteFile);if(current!=='note/'+b.noteFile)return;
+    const pub=md.match(/發布日期\s*(\d{4}-\d{2}-\d{2})/);if(pub)$('#pub').textContent=`發布 ${pub[1]}・`;
+    $('#ins').innerHTML=insightCards(insightsOf(md,true),'核心洞察 / 產業觀點');$('#art-wrap').innerHTML=articleBlock(md);wireArticle()}
+  catch{$('#ins').innerHTML='<p class="lead">筆記讀取失敗，請稍後再試。</p>'}
+}
+/* ---- 分區的抽屜 ---- */
+async function zoneDrawer(z){
+  const Z=L.zones[z],eps=Z.eps.map(D.ep).filter(Boolean);
+  const lines=eps.reduce((a,b)=>a+b.noteLines,0);
+  const stages=[...new Set(Z.eps.map(D.stageOf))].filter(i=>i>=0);
+  const cnt={};Z.eps.forEach(n=>{const s=D.stageOf(n);cnt[s]=(cnt[s]||0)+1});
+  const top=Math.max(...Object.values(cnt));const act=stages.filter(s=>cnt[s]===top).sort();
+  const names=Object.keys(L.zones),i=names.indexOf(z);
+  shell(`產經希引力・科技島 <span>// ${esc(z)}</span>`,
+    `<div class="card"><div class="hero-split"><div><h2 style="font-size:24px;margin:0 0 4px;font-weight:900"><span style="color:${Z.color}">●</span> ${esc(z)}</h2>
+      <div class="by" style="color:var(--ink2)">包含 ${eps.length} 集・筆記 ${lines} 行・節目發布於 2026 年</div>
+      <div class="tags">${eps.map(e=>`<button onclick="App.go('note/${encodeURIComponent(e.noteFile)}')">#${esc(D.epName(e))}</button>`).join('')}</div></div>
+      ${miniChain(act)}</div></div>
+    <div class="card insight"><div class="sec-title">💡 核心洞察 / 各集一句話<small>摘自各集筆記的「核心主題」</small></div><div class="icards one" id="zins"><div class="loading">讀取 ${eps.length} 集筆記中…</div></div></div>
+    <div class="card links"><div class="sec-title">📚 關聯讀書筆記・書塔<small>${booksLinkedTo({zone:z}).length?'書塔上發光的就是這些':''}</small></div>${linkedBooksBlock(booksLinkedTo({zone:z}),'這個分區')}</div>`,
+    `<button class="pbtn ghost" onclick="App.go('zone/${encodeURIComponent(names[(i+names.length-1)%names.length])}')">← ${esc(names[(i+names.length-1)%names.length])}</button>
+     <button class="pbtn" onclick="App.go('chain/${act[0]}')">🔗 查看互動產業鏈圖譜</button>
+     <button class="pbtn ghost" onclick="App.go('zone/${encodeURIComponent(names[(i+1)%names.length])}')">${esc(names[(i+1)%names.length])} →</button>
+     <span class="note">點擊左側全息島嶼可切換分區</span>`);
+  const mds=await Promise.all(eps.map(e=>getMd(e.noteFile).catch(()=>'')));
+  if(current!=='zone/'+z)return;
+  $('#zins').innerHTML=eps.map((e,j)=>{const m=mds[j].match(/## 核心主題[^\n]*\n+([^\n]+)/);
+    return `<button class="icard" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><span class="n" style="background:${Z.color}">${j+1}</span><span><b>EP.${D.epNum(e)} ${esc(D.epName(e))}</b><p>${esc(clip(plain(m?m[1]:''),110))}</p></span></button>`}).join('');
+}
+/* ---- 產業鏈、清單、建議 ---- */
+function chainDrawer(hot){
+  shell('《產經希引力》產業鏈 <span>// 材料 → 設備 → 零組件 → 系統 → 終端</span>',
+    `<p class="lead">25 集依供應鏈上下游排列，顏色對應科技島分區；點分區色塊可在島上定位。</p>
+    <div class="legend">${Object.entries(L.zones).map(([z,v])=>`<button class="chip" style="--c:${v.color}" onclick="App.go('zone/${encodeURIComponent(z)}')"><i></i>${esc(z)}</button>`).join('')}</div>
+    <div class="chain">${L.chain.map((s,i)=>`<div class="stage ${i===hot?'hot':''}" id="stage-${i}"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>`+s.eps.map(n=>{const e=D.ep(n),z=D.zoneOf(n);return e?
+      `<button class="bcard" style="--c:${L.zones[z].color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(z)}</small></button>`:''}).join('')+'</div>').join('')}</div>`);
+  if(hot>=0)setTimeout(()=>document.getElementById('stage-'+hot)?.scrollIntoView({inline:'center',block:'nearest'}),60);
+}
+function listDrawer(){
+  shell(`全部筆記清單 <span>// ${meta.bookCount} 項・${meta.totalNoteLines.toLocaleString()} 行</span>`,
+    L.faces.map((f,k)=>`<div class="sec-title">📚 書塔第 ${k+1} 面：${esc(f.group)}<small><a href="#/tower/${k}">在書塔上看</a></small></div><div class="bgrid" style="margin-bottom:22px">`+
+      f.books.map(t=>{const b=D.byTitle[t];return b?`<button class="bcard" style="--c:${D.cover(t)}" onclick="App.go('note/${encodeURIComponent(b.noteFile)}')"><b>${esc(t)}</b><small>${esc(b.author)}・${esc(b.category)}・${b.noteLines} 行${linksOfBook(t).length?'・🏝 有關聯':''}</small></button>`:''}).join('')+'</div>').join('')+
+    Object.entries(L.zones).map(([z,v])=>`<div class="sec-title">🏝 ${esc(z)}<small><a href="#/zone/${encodeURIComponent(z)}">在島上看</a></small></div><div class="bgrid" style="margin-bottom:22px">`+
+      v.eps.map(n=>{const e=D.ep(n);return e?`<button class="bcard" style="--c:${v.color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(e.category)}・${e.noteLines} 行</small></button>`:''}).join('')+'</div>').join(''));
+}
+async function noteDrawer(f,title){
+  shell(esc(title),'<div id="art-wrap"><div class="loading">讀取中…</div></div>');
+  try{const md=await getMd(f);$('#art-wrap').innerHTML=articleBlock(md);wireArticle()}catch{$('#art-wrap').innerHTML='<p class="lead">讀取失敗</p>'}
+}
+
+/* ---- 全站搜尋：下拉結果、鍵盤上下選、滑過時在 3D 中點亮 ---- */
+let resSel=-1,resList=[];
+function hideResults(){$('#results').classList.remove('show');App.stage?.highlight([])}
+function search(kw){kw=kw.trim().toLowerCase();if(!kw)return[];
+  return books.filter(b=>(b.title+b.shortTitle+b.author+b.category+(D.isEp(b)?D.zoneOf(D.epNum(b)):'')).toLowerCase().includes(kw)).slice(0,12)}
+function renderResults(){
+  const r=$('#results');
+  if(!$('#q').value.trim()){hideResults();return}
+  r.innerHTML=resList.length?resList.map((b,i)=>`<button class="res ${i===resSel?'on':''}" data-i="${i}"><span class="pill ${D.isEp(b)?'ep':''}">${D.isEp(b)?'EP.'+D.epNum(b):D.isVideo(b)?'影片':'書'}</span><span><b>${esc(D.isEp(b)?D.epName(b):b.shortTitle)}</b><small>${esc(D.isEp(b)?D.zoneOf(D.epNum(b)):b.author+'・'+b.category)}</small></span></button>`).join('')
+    :'<div class="res-empty">找不到符合的筆記</div>';
+  r.classList.add('show');App.stage?.highlight(resList.map(b=>b.shortTitle));
+}
+$('#q').addEventListener('input',e=>{resList=search(e.target.value);resSel=resList.length?0:-1;renderResults()});
+$('#q').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!resList.length)return;resSel=(resSel+(e.key==='ArrowDown'?1:-1)+resList.length)%resList.length;renderResults()}
+  if(e.key==='Enter'&&resList[resSel]){openResult(resList[resSel])}
+});
+$('#q').addEventListener('focus',()=>{if($('#q').value.trim())renderResults()});
+$('#results').addEventListener('mousedown',e=>{const b=e.target.closest('.res');if(b){e.preventDefault();openResult(resList[+b.dataset.i])}});
+$('#results').addEventListener('mouseover',e=>{const b=e.target.closest('.res');if(b)App.stage?.highlight([resList[+b.dataset.i].shortTitle])});
+$('#q').addEventListener('blur',()=>setTimeout(hideResults,120));
+function openResult(b){hideResults();$('#q').blur();go('note/'+encodeURIComponent(b.noteFile))}
+
+window.dataReady=loadData();
+// 3D 模組（CDN）若載入失敗或逾時，改用清單，網站仍可閱讀
+dataReady.then(()=>setTimeout(()=>{if(App.stage)return;document.getElementById('loader').classList.add('done');
+  document.getElementById('hint').textContent='3D 場景無法載入，已改用清單';if(!App.stage){const k=parse()[0];if(['room','tower','island'].includes(k))go('list');else route()}},20000));
+dataReady.catch(err=>{$('#loader .box p').textContent='資料載入失敗：'+err.message});
 </script>
 
 <script type="module">
-/* ============ Three.js 書房 ============ */
+/* ======================================================================
+   Three.js：書房、旋轉書塔、全息科技島
+
+   旋轉書塔的邊界情況
+   - 拖曳與點擊：移動超過 6px 才算拖曳，拖完放開不會誤開書。
+   - 放開後帶慣性，再吸附到最近的一面；角度一律取最短路徑（不會從第 4 面倒轉 270° 回第 1 面）。
+   - 程式要求轉面（搜尋、關聯跳轉、#/tower/2）時若使用者正在拖，使用者優先、取消自動轉動。
+   - 連續要求轉面（鍵盤 ← → 連按）以「目標面」累加，不會因動畫未完成而少轉。
+   - 只能點朝向鏡頭的書；被書塔本體擋住或側面角度太斜的書不可點，避免穿透誤點。
+   - 鏡頭繞到書塔背面時，「正面」以鏡頭方向重新計算。
+   - 被選中的書在背面：先轉過來再拉出；轉動途中說明卡隱藏，停穩才出現。
+   ====================================================================== */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const host=document.getElementById('scene'),labelsEl=document.getElementById('labels'),tip=document.getElementById('tip');
-const loader=document.getElementById('loader'),bar=document.getElementById('bar');
-const dataReady=window.dataReadyP;
-const fontReady=Promise.race([document.fonts.load('900 40px "Noto Serif TC"','書'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
-
-function fail(err){console.error(err);loader.classList.add('done');document.getElementById('hint').textContent='此裝置無法顯示 3D，已改用清單';
-  if(!location.hash||/room|shelf|island/.test(location.hash))App.go('list');else dispatchEvent(new HashChangeEvent('hashchange'))}
+const host=document.getElementById('scene'),overlay=document.getElementById('overlay'),svg=document.getElementById('lines'),tip=document.getElementById('tip');
+const loaderEl=document.getElementById('loader'),lbar=document.getElementById('lbar');
+const $=s=>document.querySelector(s);
+function fail(err){console.error(err);loaderEl.classList.add('done');$('#hint').textContent='此裝置無法顯示 3D，已改用清單';
+  const k=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/')[0];
+  if(!k||['room','tower','island'].includes(k))App.go('list');else dispatchEvent(new HashChangeEvent('hashchange'))}
 
 try{
+await dataReady;
+const fontsReady=Promise.race([Promise.all(['900 40px "Noto Serif TC"','700 20px "Noto Sans TC"'].map(f=>document.fonts.load(f,'書A'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 host.appendChild(renderer.domElement);
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x0d1424);
-scene.fog=new THREE.Fog(0x0d1424,12,26);
-const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
-
-const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.02,60);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xefe9e0);
+const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.02,60);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.dampingFactor=0.08;controls.maxPolarAngle=Math.PI*0.52;
-controls.minDistance=0.25;controls.maxDistance=12;controls.zoomSpeed=0.8;
+Object.assign(controls,{enableDamping:true,dampingFactor:0.08,maxPolarAngle:Math.PI*0.49,minDistance:0.35,maxDistance:9,zoomSpeed:0.8,rotateSpeed:0.6});
 
-const gltf=await new GLTFLoader().loadAsync('assets/study.glb',e=>{if(e.total)bar.style.width=(e.loaded/e.total*100)+'%'});
-await dataReady;await fontReady;
+const gltf=await new GLTFLoader().loadAsync('assets/study.glb',e=>{if(e.total)lbar.style.width=(e.loaded/e.total*100)+'%'});
+await fontsReady;
 const root=gltf.scene;scene.add(root);
 const byName=n=>root.getObjectByName(n);
-const anchor=n=>{const v=new THREE.Vector3();byName(n)?.getWorldPosition(v);return v};
-
-/* 材質微調：木紋鏡像重複避免接縫、發光物不投影 */
-root.traverse(o=>{
-  if(!o.isMesh)return;
-  o.castShadow=!/^(floor|wall|rug|window_glass|island_water|moon|star)/.test(o.name);
-  o.receiveShadow=true;
-  const m=o.material;m.envMapIntensity=0.35;
-  if(m.map){m.map.wrapS=m.map.wrapT=THREE.MirroredRepeatWrapping;m.map.anisotropy=8;m.map.needsUpdate=true}
-  if(m.emissiveIntensity>1)o.castShadow=false;
-});
 const HIDDEN=new THREE.MeshBasicMaterial({visible:false});
-byName('island_hit').material=HIDDEN;byName('island_hit').castShadow=false;
+const V=()=>new THREE.Vector3();
 
-/* 燈光：檯燈（暖）、月光（冷）、書櫃頂燈、環境補光 */
-scene.add(new THREE.HemisphereLight(0x7f93c4,0x24180e,0.32));
-const lampPos=anchor('anchor_lamp');
-const lamp=new THREE.PointLight(0xffb866,4.5,0,1.5);lamp.position.copy(lampPos);
-lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-0.002;lamp.shadow.radius=4;scene.add(lamp);
-const moon=new THREE.DirectionalLight(0x9fb4ff,0.75);moon.position.copy(anchor('anchor_moon'));moon.target.position.set(0.5,0,-1);
-moon.castShadow=true;Object.assign(moon.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:0.5,far:15});moon.shadow.mapSize.set(2048,2048);moon.shadow.bias=-0.0006;
-scene.add(moon,moon.target);
-const shelfLight=new THREE.SpotLight(0xffd09a,16,0,0.6,0.75,1.4);shelfLight.position.set(-0.95,3.05,-0.9);
-shelfLight.target.position.set(-0.95,1.1,-2.75);shelfLight.castShadow=true;shelfLight.shadow.mapSize.set(1024,1024);shelfLight.shadow.bias=-0.0008;
-scene.add(shelfLight,shelfLight.target);
-const fill=new THREE.PointLight(0xffa860,0.7,0,1.2);fill.position.set(0.3,2.6,1.8);scene.add(fill);
-
-/* 書脊：Canvas 直書（英數字橫躺），貼在書本正面 */
-const items=new Map();          // shortTitle -> {obj, book, kind}
-const pickables=[];
-function spineTexture(title,colorHex,w,h,isVideo){
-  const W=128,H=Math.min(1024,Math.round(W*h/w));
-  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle=colorHex;g.fillRect(0,0,W,H);
-  const grad=g.createLinearGradient(0,0,W,0);grad.addColorStop(0,'rgba(0,0,0,.35)');grad.addColorStop(.25,'rgba(255,255,255,.08)');grad.addColorStop(.75,'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,.35)');
-  g.fillStyle=grad;g.fillRect(0,0,W,H);
-  g.fillStyle='#e2bd6b';[[H*.05,6],[H*.07,2],[H*.93,2],[H*.95,6]].forEach(([y,t])=>g.fillRect(0,y,W,t));
-  const tokens=title.match(/[A-Za-z0-9 .\-]+|./gu).map(s=>s.trim()?s.trim():null).filter(Boolean);
-  const top=H*.11,bottom=H*(isVideo?.8:.89),avail=bottom-top;
-  let fs=W*.62;const font=s=>`900 ${s}px "Noto Serif TC","Songti TC",serif`;
-  const size=s=>{g.font=font(s);return tokens.reduce((a,t)=>a+(/^[\x20-\x7e]+$/.test(t)?g.measureText(t).width+s*.25:s*1.04),0)};
-  while(size(fs)>avail&&fs>10)fs-=1;
-  g.font=font(fs);g.fillStyle='#f3e2b3';g.textAlign='center';g.textBaseline='middle';
-  let y=top+(avail-size(fs))/2;
-  for(const t of tokens){
-    if(/^[\x20-\x7e]+$/.test(t)){const tw=g.measureText(t).width;g.save();g.translate(W/2,y+tw/2+fs*.12);g.rotate(Math.PI/2);g.fillText(t,0,0);g.restore();y+=tw+fs*.25}
-    else{g.fillText(t,W/2,y+fs*.52);y+=fs*1.04}
-  }
-  if(isVideo){g.beginPath();const cy=H*.86,s=W*.16;g.moveTo(W/2-s*.7,cy-s);g.lineTo(W/2+s,cy);g.lineTo(W/2-s*.7,cy+s);g.fill()}
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+/* --- 材質與燈光：白天、陽光從右側窗戶斜射 --- */
+root.traverse(o=>{if(!o.isMesh)return;
+  o.castShadow=!/^(floor|rug|outside|wall_back|wall_left|art_canvas|projector_core)/.test(o.name);o.receiveShadow=!/^outside/.test(o.name);
+  const m=o.material;m.envMapIntensity=0.5;
+  if(m.map){m.map.wrapS=m.map.wrapT=THREE.MirroredRepeatWrapping;m.map.anisotropy=8;m.map.needsUpdate=true}});
+{ // 窗外：天空到樹叢的柔和漸層
+  const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#f4f8fb');gr.addColorStop(.55,'#eef4ec');gr.addColorStop(1,'#cfe0c4');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  g.filter='blur(14px)';for(let i=0;i<14;i++){g.fillStyle=`rgba(${120+Math.random()*40},${160+Math.random()*30},${110+Math.random()*30},.55)`;g.beginPath();g.arc(Math.random()*256,170+Math.random()*90,30+Math.random()*30,0,7);g.fill()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  byName('outside').material=new THREE.MeshBasicMaterial({map:t,toneMapped:false});
 }
-const bbox=new THREE.Box3(),size=new THREE.Vector3();
-root.traverse(o=>{
-  const note=o.userData?.note;if(!note)return;
-  const book=books.find(b=>b.shortTitle===note);if(!book)return;
+scene.add(new THREE.HemisphereLight(0xffffff,0xcbb796,1.15));
+const sun=new THREE.DirectionalLight(0xfff0d8,3.2);sun.position.set(8,5.2,-0.2);sun.target.position.set(0.6,0,-0.8);
+sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-5,right:5,top:4,bottom:-4,near:1,far:16});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;
+scene.add(sun,sun.target);
+const fill=new THREE.DirectionalLight(0xf3f0ff,0.55);fill.position.set(-2,3,5);scene.add(fill);
+
+/* --- 書塔：封面貼圖、互動資料 --- */
+const pivot=byName('tower_pivot');
+const towerPos=pivot.getWorldPosition(V());
+const items=new Map();    // shortTitle -> {obj,book,kind,face,pull,glow,mats}
+const bbox=new THREE.Box3(),size=V();
+root.traverse(o=>{const t=o.userData?.note;if(!t)return;const b=D.byTitle[t];if(!b)return;
   const kind=o.name.startsWith('ep_')?'ep':'book';
+  const it={obj:o,book:b,kind,face:o.userData.face,pull:0,glow:0,mats:[],home:o.position.clone()};
   if(kind==='book'){
     o.geometry.computeBoundingBox();bbox.copy(o.geometry.boundingBox);bbox.getSize(size);
-    const col='#'+o.material.color.getHexString();
-    const tex=spineTexture(note,col,size.x,size.y,/影片|攻略|教學/.test(book.noteFile));
-    const spine=new THREE.Mesh(new THREE.PlaneGeometry(size.x*.96,size.y*.97),new THREE.MeshStandardMaterial({map:tex,roughness:.55,envMapIntensity:.35}));
-    spine.position.set(0,0,bbox.max.z+0.0006);spine.castShadow=false;spine.receiveShadow=true;o.add(spine);
-    o.userData.home=o.position.clone();
-  }else{o.userData.home=o.position.clone();
-    const hs=new THREE.Mesh(new THREE.SphereGeometry(0.02,8,6),HIDDEN);hs.position.set(0,0.03,0);hs.castShadow=false;o.add(hs)}
-  const mats=[];const own=m=>{if(m.isMesh&&!m.material.map){m.material=m.material.clone();m.material.userData.base=m.material.emissiveIntensity||0;mats.push(m.material)}};
-  if(o.isMesh)own(o);else o.children.forEach(own);
-  items.set(note,{obj:o,book,kind,pull:0,glow:0,mats});pickables.push(o);
+    const tex=new THREE.CanvasTexture(drawCover(b,512));tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+    const cover=new THREE.Mesh(new THREE.PlaneGeometry(size.x*.985,size.y*.985),new THREE.MeshStandardMaterial({map:tex,roughness:.5,envMapIntensity:.4}));
+    cover.position.z=bbox.max.z+0.0007;cover.receiveShadow=true;o.add(cover);it.mats.push(cover.material);
+    it.out=new THREE.Vector3(0,0.35,1).applyQuaternion(o.quaternion).normalize();     // 拉出方向（往前、微微往上）
+  }else{
+    o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.userData.base=m.material.emissiveIntensity||0;it.mats.push(m.material)}});
+    const hs=new THREE.Mesh(new THREE.SphereGeometry(0.022,8,6),HIDDEN);hs.position.y=0.04;o.add(hs);
+  }
+  items.set(t,it);
 });
-const islandHit=byName('island_hit');pickables.push(islandHit);
 
-/* HTML 標籤 */
-const labels=[];
-function addLabel(text,pos,cls,views,style=''){
-  const el=document.createElement('div');el.className='lab '+cls;el.textContent=text;if(style)el.style.cssText=style;
-  labelsEl.appendChild(el);labels.push({el,pos,views});return el}
-root.traverse(o=>{
-  if(o.name.startsWith('anchor_group_'))addLabel(o.name.slice(13),anchor(o.name),'group',['shelf']);
-  if(o.name.startsWith('zone_')){const z=o.name.slice(5);addLabel(z+'・'+ZONES[z].length+' 集',anchor(o.name),'zone',['island'],`--c:${ZONE_COL[z]}`)}
-});
-for(const [n,it] of items)if(it.kind==='ep'){const p=new THREE.Vector3();it.obj.getWorldPosition(p);p.y+=0.07;addLabel('EP.'+epNum(it.book),p,'ep',['island'])}
-const islandTop=islandHit.getWorldPosition(new THREE.Vector3());islandTop.y+=0.32;
-addLabel('產經希引力・科技島',islandTop,'island',['room','shelf']);
+/* --- 科技島：每座浮空島可整組淡出／放大／漂浮 --- */
+const isles=new Map();
+root.traverse(o=>{if(!o.name.startsWith('isle_'))return;const z=o.userData.zone||o.name.slice(5);
+  const mats=[];o.traverse(m=>{if(m.isMesh&&!m.name.startsWith('ep_')&&!(m.parent?.name||'').startsWith('ep_')){m.material=m.material.clone();m.material.transparent=true;mats.push(m.material)}});
+  isles.set(z,{obj:o,home:o.position.clone(),mats,fade:1,scale:1,lift:0,link:0,i:isles.size,label:o.getObjectByName('label_'+z)})});
+const core=byName('projector_core'),coreP=core.getWorldPosition(V());
+const holo=new THREE.Group();scene.add(holo);
+{ // 光束：由投影台往上擴散的半透明錐體
+  const h=0.62,geo=new THREE.CylinderGeometry(0.5,0.1,h,64,1,true);geo.translate(0,h/2,0);
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    uniforms:{t:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 vUv;uniform float t;void main(){float a=(1.-vUv.y)*.22*(.75+.25*sin(vUv.x*60.+t*2.));gl_FragColor=vec4(.35,.85,1.,a*(1.-vUv.y));}'});
+  const beam=new THREE.Mesh(geo,mat);beam.position.copy(coreP);beam.renderOrder=2;holo.add(beam);holo.userData.beam=mat;
+  const ringMat=new THREE.LineBasicMaterial({color:0x6fe0ff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
+  holo.userData.rings=[0.36,0.47,0.56].map((r,i)=>{const pts=new THREE.EllipseCurve(0,0,r,r*0.72).getPoints(120).map(p=>new THREE.Vector3(p.x,0,p.y));
+    const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),ringMat);l.position.copy(coreP).add(new THREE.Vector3(0,0.3+i*0.07,0));l.rotation.z=(i-1)*0.12;holo.add(l);return l});
+  const n=160,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*7,r=Math.random()*0.42;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*0.6;pos[i*3+2]=Math.sin(a)*r}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8feaff,size:0.006,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));
+  pts.position.copy(coreP);holo.add(pts);holo.userData.pts=pts;
+  // 關聯光環：與目前書本有關聯的島嶼底下出現
+  const halo=new THREE.RingGeometry(0.1,0.118,48);halo.rotateX(-Math.PI/2);
+  for(const s of isles.values()){const m=new THREE.Mesh(halo,new THREE.MeshBasicMaterial({color:0x33bfe0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    m.position.y=-0.07;s.obj.add(m);s.halo=m}
+}
+const islandCenter=coreP.clone().add(new THREE.Vector3(0,0.36,0));
 
-/* 視角：依螢幕比例自動調整距離，讓主體完整入鏡 */
+/* --- 視角（依畫面比例與抽屜佔位調整距離） --- */
 const VIEWS={
-  room:{target:new THREE.Vector3(0.45,1.0,-1.1),dir:new THREE.Vector3(-0.08,0.28,1),w:6.6,h:3.3},
-  shelf:{target:new THREE.Vector3(-0.95,1.32,-2.55),dir:new THREE.Vector3(0.12,0.06,1),w:3.2,h:2.7},
-  island:{target:new THREE.Vector3(1.85,0.9,-0.73),dir:new THREE.Vector3(-0.05,1.0,0.9),w:1.1,h:0.95},
+  room:{target:new THREE.Vector3(0.45,0.95,-0.75),dir:new THREE.Vector3(-0.05,0.22,1),w:6.2,h:3.0},
+  tower:{target:towerPos.clone().add(new THREE.Vector3(0,0.98,0)),dir:new THREE.Vector3(0.28,0.16,1),w:2.3,h:2.05},
+  island:{target:islandCenter.clone(),dir:new THREE.Vector3(-0.25,0.5,1),w:1.45,h:1.0},
 };
-let view='room',tween=null;
+let F={};const hl=new Set();
+let view='room',tween=null,inset={x:0,y:0},insetT={x:0,y:0},reading=false;
+function freeAspect(){return (innerWidth-Math.abs(insetT.x)*2)/(innerHeight-Math.abs(insetT.y)*2)}
 function viewPose(name){
-  const v=VIEWS[name],fov=THREE.MathUtils.degToRad(camera.fov/2);
-  const w=camera.aspect<1?v.w*0.52:v.w;   // 直式手機：允許左右略裁切，避免拉太遠
-  const d=Math.max(v.h/2/Math.tan(fov),w/2/(Math.tan(fov)*camera.aspect))*1.08;
+  let v=VIEWS[name];
+  if(name==='island'&&F.zone&&isles.get(F.zone)){const s=isles.get(F.zone);   // 聚焦分區：鏡頭對準那座島
+    v={...v,target:s.obj.parent.localToWorld(s.home.clone()).add(new THREE.Vector3(0,0.05,0)),w:0.8,h:0.62}}
+  const fov=THREE.MathUtils.degToRad(camera.fov/2),asp=Math.max(0.35,freeAspect());
+  const fh=(innerHeight-Math.abs(insetT.y)*2)/innerHeight;     // 底部抽屜佔掉的高度比例
+  const w=innerWidth<=980&&asp<1?v.w*(name==='room'?0.78:0.6):v.w;   // 只有直式手機才允許左右裁切
+  const d=Math.max(v.h/2/Math.tan(fov)/fh,w/2/(Math.tan(fov)*asp)/fh)*1.05;
   return {pos:v.target.clone().add(v.dir.clone().normalize().multiplyScalar(d)),target:v.target.clone()};
 }
-function fly(name,instant){
-  if(!VIEWS[name])return;
-  const same=name===view&&tween;view=name;const p=viewPose(name);
+function fly(name,instant){if(!VIEWS[name])return;const p=viewPose(name);view=name;
   if(instant){camera.position.copy(p.pos);controls.target.copy(p.target);tween=null;return}
-  if(same)return;
-  tween={t0:performance.now(),from:camera.position.clone(),fromT:controls.target.clone(),to:p.pos,toT:p.target};
+  tween={t0:performance.now(),dur:1.25,from:camera.position.clone(),fromT:controls.target.clone(),to:p.pos,toT:p.target}}
+function setInset(on){reading=on;
+  const mobile=innerWidth<=980,full=$('#drawer').classList.contains('full');
+  if(!on)insetT={x:0,y:0};else if(mobile)insetT={x:0,y:-innerHeight*0.74/2};else insetT={x:full?0:-(($('#drawer').offsetWidth||innerWidth*.47)+28)/2,y:0};
+  fly(view);}
+function applyInset(){
+  inset.x+=(insetT.x-inset.x)*0.12;inset.y+=(insetT.y-inset.y)*0.12;
+  if(Math.abs(inset.x)<0.5&&Math.abs(inset.y)<0.5&&!insetT.x&&!insetT.y){camera.clearViewOffset();return}
+  camera.setViewOffset(innerWidth,innerHeight,-inset.x,-inset.y,innerWidth,innerHeight);
 }
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
-/* 互動：滑過拉出書本、點擊開啟 */
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let hovered=null,selected=null,highlighted=new Set(),down=null;
+/* --- 旋轉書塔 --- */
+const T={angle:pivot.rotation.y,vel:0,target:null,goalFace:null,drag:null,settled:true};
+const QUARTER=Math.PI/2,OFFSET=-0.42;     // OFFSET：正面略轉向左，讓右側鄰面也看得到
+const wrapPi=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const camYaw=()=>{const c=tween?tween.to:camera.position;return Math.atan2(c.x-towerPos.x,c.z-towerPos.z)};   // 飛行中以「目的地」計算正面
+const faceAngle=k=>camYaw()+OFFSET-k*QUARTER;
+const nearestFace=a=>((Math.round((camYaw()+OFFSET-a)/QUARTER)%4)+4)%4;
+function rotateToFace(k,instant){
+  if(T.drag)return;                                       // 使用者正在拖，使用者優先
+  const target=T.angle+wrapPi(faceAngle(k)-T.angle);      // 最短路徑
+  T.goalFace=k;if(instant){T.angle=target;T.target=null}else T.target=target;
+}
+function stepFace(dir){       // 以「目標角度」累加，連按不會因動畫未完成而反轉或少轉
+  if(T.drag)return;const base=T.target??(T.angle+wrapPi(faceAngle(activeFace())-T.angle));
+  T.target=base-dir*QUARTER;T.goalFace=(((T.goalFace??activeFace())+dir)%4+4)%4;
+}
+function faceDot(k){ // 第 k 面法線與「指向鏡頭」的夾角餘弦
+  const a=T.angle+k*QUARTER;return Math.cos(a-camYaw())}
+function activeFace(){let best=0,bd=-2;for(let k=0;k<4;k++){const d=faceDot(k);if(d>bd){bd=d;best=k}}return best}
+function isDescendant(o,p){while(o){if(o===p)return true;o=o.parent}return false}
+
+/* --- 點選、滑過、拖曳 --- */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+const solids=[];root.traverse(o=>{if(o.isMesh&&o.material!==HIDDEN&&!/^(floor|rug|wall|outside|base_)/.test(o.name))solids.push(o)});
+for(const it of items.values())if(it.kind==='ep')solids.push(...it.obj.children.filter(c=>c.material===HIDDEN));
 function pick(e){
-  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
-  // 不在科技島視角時，整座島是一個大按鈕；在島上時改點各集旗標
-  const hits=ray.intersectObjects(view==='island'?pickables.filter(o=>o!==islandHit):pickables,true);
-  for(const h of hits){let o=h.object;while(o&&!o.userData.note&&o!==islandHit)o=o.parent;
-    if(o===islandHit)return{island:true};if(o)return items.get(o.userData.note)}
+  const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,camera);
+  const hits=ray.intersectObjects(solids,false);
+  if(view==='island'&&hits.length){const ep=hits.find(h=>h.distance<hits[0].distance+0.05&&h.object.material===HIDDEN);
+    if(ep){let o=ep.object;while(o&&!o.userData.note)o=o.parent;if(o)return {item:items.get(o.userData.note)}}}
+  for(const h of hits){         // 取第一個「實體」命中：被擋住的不算
+    let o=h.object;
+    while(o&&!o.userData.note&&!o.name.startsWith('isle_')&&o!==pivot&&o.name!=='projector_base'&&o.name!=='projector_rim'&&o.name!=='projector_core'&&o.parent)o=o.parent;
+    if(o?.userData.note){const it=items.get(o.userData.note);if(!it)return null;
+      if(it.kind==='book'&&faceDot(it.face)<0.25)return {tower:true};      // 側面太斜：只當成點到書塔
+      if(it.kind==='ep'&&view!=='island')return {island:true};
+      return {item:it}}
+    if(o?.name.startsWith('isle_'))return view==='island'?{zone:o.userData.zone||o.name.slice(5)}:{island:true};
+    if(o&&/^projector/.test(o.name))return {island:true};
+    if(isDescendant(h.object,pivot))return {tower:true};
+    return null;
+  }
   return null;
 }
-renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-renderer.domElement.addEventListener('pointerup',e=>{
-  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
-  const it=pick(e);if(!it)return;
-  if(it.island)return App.go('island');
-  App.go('note/'+encodeURIComponent(it.book.noteFile));
+let hovered=null,hoverZone=null,down=null;
+const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{
+  down={x:e.clientX,y:e.clientY,moved:false,hit:pick(e),id:e.pointerId};
+  if(down.hit&&(down.hit.tower||down.hit.item?.kind==='book')){
+    T.drag={x:e.clientX,last:e.clientX,t:performance.now()};T.target=null;T.goalFace=null;T.vel=0;controls.enabled=false;cv.setPointerCapture(e.pointerId)}
 });
-renderer.domElement.addEventListener('pointermove',e=>{
+cv.addEventListener('pointermove',e=>{
+  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;
+  if(T.drag){const now=performance.now(),dx=e.clientX-T.drag.last;
+    T.angle+=dx*0.009;T.vel=dx*0.009/Math.max(8,now-T.drag.t)*1000;T.drag.last=e.clientX;T.drag.t=now;hovered=null;setTip(null);return}
   if(e.pointerType==='touch')return;
-  const it=pick(e);hovered=it&&!it.island?it:null;
-  renderer.domElement.style.cursor=it?'pointer':'grab';
-  if(it){
-    const b=it.book;tip.style.display='block';
-    tip.innerHTML=it.island?'<b>產經希引力・科技島</b><small>EP.210–234 共 25 集，點擊靠近看</small>'
-      :it.kind==='ep'?`<b>EP.${epNum(b)} ${esc(epName(b))}</b><small>${zoneOf(epNum(b))}・${esc(b.category)}・${b.noteLines} 行筆記</small>`
-      :`<b>${esc(b.shortTitle)}</b>${esc(b.author)}<br><small>${esc(b.category)}・${b.noteLines} 行筆記・${b.completedDate}</small>`;
-    tip.style.left=Math.min(e.clientX+16,innerWidth-330)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-110)+'px';
-  }else tip.style.display='none';
+  const h=pick(e);hovered=h?.item||null;hoverZone=h?.zone||(h?.item?.kind==="ep"?D.zoneOf(D.epNum(h.item.book)):null);
+  cv.style.cursor=h?(h.tower&&!h.item?'grab':'pointer'):'';setTip(h,e);
 });
-renderer.domElement.addEventListener('pointerleave',()=>{hovered=null;tip.style.display='none'});
+function endDrag(){if(!T.drag)return;T.drag=null;controls.enabled=true;
+  const proj=T.angle+THREE.MathUtils.clamp(T.vel,-6,6)*0.22;      // 慣性：往甩動方向多轉一點再吸附
+  const k=nearestFace(proj);T.goalFace=k;T.target=T.angle+wrapPi(faceAngle(k)-T.angle);}
+cv.addEventListener('pointerup',e=>{
+  const d=down;down=null;endDrag();
+  if(!d||d.moved)return;                                     // 拖曳過就不當點擊
+  const h=d.hit;if(!h)return;
+  if(h.item)return App.go('note/'+encodeURIComponent(h.item.book.noteFile));
+  if(h.zone)return App.go('zone/'+encodeURIComponent(h.zone));
+  if(h.island)return App.go('island');
+  if(h.tower&&view!=='tower'&&!reading)return App.go('tower');
+});
+cv.addEventListener('pointercancel',()=>{down=null;endDrag()});
+cv.addEventListener('pointerleave',()=>{hovered=null;hoverZone=null;setTip(null)});
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||document.body.classList.contains('reading'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();
+    stepFace(e.key==='ArrowRight'?1:-1);if(view!=='tower')App.go('tower')}
+});
+function setTip(h,e){
+  if(!h||(!h.item&&!h.zone&&!h.island)||(h.item?.kind==='book'&&showCallouts())){tip.classList.remove('show');return}
+  let html='';
+  if(h.item?.kind==='book'){const b=h.item.book;html=`<b>${esc(b.shortTitle)}</b>${esc(b.author)}<br><small>${esc(b.category)}・筆記 ${b.noteLines} 行</small>`}
+  else if(h.item){const b=h.item.book,n=D.epNum(b);html=`<b>EP.${n} ${esc(D.epName(b))}</b><small>${esc(D.zoneOf(n))}・筆記 ${b.noteLines} 行</small>`}
+  else if(h.zone)html=`<b>${esc(h.zone)}</b><small>${L.zones[h.zone].eps.length} 集・點擊展開分區</small>`;
+  else html='<b>產經希引力・科技島</b><small>EP.210–234 共 25 集・點擊靠近</small>';
+  tip.innerHTML=html;tip.classList.add('show');tip.style.left=Math.min(e.clientX+16,innerWidth-310)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-90)+'px';
+}
 
+/* --- 焦點（跨視角連動的 3D 端）--- */
 App.stage={
-  fly,
-  screenOf(title){const it=items.get(title);if(!it)return null;const v=new THREE.Vector3();it.obj.getWorldPosition(v);v.project(camera);return [(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight]},
-  select(title){selected=title?items.get(title):null},
-  highlight(list){highlighted=new Set(list);
-    if(list.length&&list.every(t=>items.get(t)?.kind==='ep'))fly('island');
-    else if(list.length&&list.every(t=>items.get(t)?.kind==='book'))fly('shelf')},
+  fly:n=>fly(n),setInset,rotateToFace,stepFace,
+  focus(f){const prevZone=F.zone;F=f||{};
+    if(view==='island'&&prevZone!==F.zone)fly('island');
+    if(F.book){const it=items.get(F.book);if(it)rotateToFace(it.face)}
+    if(F.books?.length&&view==='tower'){}             // 在島上時不主動轉書塔；標籤藍點提示所在面
+  },
+  highlight(list){hl.clear();list.forEach(t=>hl.add(t))},
+  screenOf(title){const it=items.get(title);if(!it)return null;const v=it.kind==='ep'?it.obj.children.find(c=>c.material===HIDDEN).getWorldPosition(V()):it.obj.getWorldPosition(V());v.project(camera);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight]},
+  faceState:()=>({angle:T.angle,active:activeFace(),goal:T.goalFace,dragging:!!T.drag}),
 };
 
-/* 動畫迴圈 */
-const clock=new THREE.Clock(),tmp=new THREE.Vector3();
-const ring=byName('station_ring'),globe=byName('globe'),core=byName('station_core');
-let visible=true;document.addEventListener('visibilitychange',()=>visible=!document.hidden);
+/* --- HTML 標籤與說明卡 --- */
+function mk(cls,html,onclick){const el=document.createElement('div');el.className='tag glass '+cls;el.innerHTML=html;if(onclick){el.addEventListener('click',onclick)}overlay.appendChild(el);return el}
+const faceTags=L.faces.map((f,k)=>mk('face',esc(f.group),()=>{rotateToFace(k);if(view!=='tower'&&!reading)App.go('tower')}));
+const zoneTags=[...isles.keys()].map(z=>({z,el:mk('zone',`${esc(z)}・${L.zones[z].eps.length} 集`,()=>App.go('zone/'+encodeURIComponent(z)))}));
+zoneTags.forEach(t=>t.el.style.setProperty('--c',L.zones[t.z].color));
+const isleTag=mk('isle','產經希引力・科技島',()=>App.go('island'));
+const epTags=[...items.values()].filter(i=>i.kind==='ep').map(it=>({it,el:mk('ep','EP.'+D.epNum(it.book),()=>App.go('note/'+encodeURIComponent(it.book.noteFile)))}));
+const callouts=[...items.values()].filter(i=>i.kind==='book').map(it=>{
+  const el=document.createElement('div');el.className='callout glass';const b=it.book;
+  el.innerHTML=`<b>${esc(b.shortTitle)}</b><small>作者：${esc(b.author)}</small><div class="meter"><i style="--p:${Math.min(100,b.noteLines/10)}%"></i>${b.noteLines} 行</div>`;
+  el.addEventListener('click',()=>App.go('note/'+encodeURIComponent(b.noteFile)));
+  el.addEventListener('mouseenter',()=>hovered=it);el.addEventListener('mouseleave',()=>{if(hovered===it)hovered=null});
+  overlay.appendChild(el);const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+  line.setAttribute('fill','none');line.setAttribute('stroke','rgba(60,45,25,.45)');line.setAttribute('stroke-width','1.2');svg.appendChild(line);
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('r','3.5');dot.setAttribute('fill','#fff');dot.setAttribute('stroke','rgba(60,45,25,.6)');svg.appendChild(dot);
+  return {it,el,line,dot}});
+const showCallouts=()=>!reading&&innerWidth>980&&(view==='tower'||view==='room')&&!tween&&!T.drag&&T.target===null;
+const proj=(v,out={})=>{const p=v.clone().project(camera);out.x=(p.x*.5+.5)*innerWidth;out.y=(-p.y*.5+.5)*innerHeight;out.ok=p.z<1;return out};
+function place(el,p,show){el.classList.toggle('show',show&&p.ok);if(show&&p.ok){el.style.left=p.x+'px';el.style.top=p.y+'px'}}
+function layoutCallouts(){
+  const on=showCallouts();
+  const tc=proj(towerPos.clone().add(new THREE.Vector3(0,1,0)));
+  const right=V().setFromMatrixColumn(camera.matrixWorld,0);
+  const edgeL=proj(towerPos.clone().add(new THREE.Vector3(0,1,0)).addScaledVector(right,-0.66)).x;
+  const edgeR=proj(towerPos.clone().add(new THREE.Vector3(0,1,0)).addScaledVector(right,0.66)).x;
+  const sides={L:[],R:[]};
+  const act=activeFace();
+  for(const c of callouts){const vis=on&&c.it.face===act;
+    if(!vis){c.el.classList.remove('show');c.line.style.display=c.dot.style.display='none';continue}
+    const p=proj(c.it.obj.getWorldPosition(V()));c.p=p;(c.it.obj.userData.shelf%2?sides.R:sides.L).push(c)}
+  for(const [side,list] of Object.entries(sides)){
+    list.sort((a,b)=>a.p.y-b.p.y);let y=-1e9;
+    for(const c of list){const h=74;let cy=Math.max(c.p.y-h/2,y+8,90);y=cy+h;
+      const x=side==='L'?edgeL-190-24:edgeR+24;
+      c.el.style.left=x+'px';c.el.style.top=cy+'px';c.el.classList.add('show');c.el.classList.toggle('hot',hovered===c.it||F.book===c.it.book.shortTitle);
+      const ax=side==='L'?x+176:x,ay=cy+h/2;
+      c.line.setAttribute('d',`M${ax},${ay} C${(ax+c.p.x)/2},${ay} ${(ax+c.p.x)/2},${c.p.y} ${c.p.x},${c.p.y}`);
+      c.dot.setAttribute('cx',c.p.x);c.dot.setAttribute('cy',c.p.y);c.line.style.display=c.dot.style.display=''}}
+}
+function layoutTags(){
+  const top=towerPos.clone().add(new THREE.Vector3(0,1.86,0));
+  const act=activeFace(),linkedFaces=new Set([...(F.books||[]),...hl].map(t=>items.get(t)).filter(i=>i?.kind==='book').map(i=>i.face));
+  faceTags.forEach((el,k)=>{
+    const a=T.angle+k*QUARTER,off=new THREE.Vector3(Math.sin(a),0,Math.cos(a)).multiplyScalar(0.3);
+    const p=proj(top.clone().add(off));const vis=(view==='tower'?faceDot(k)>-0.05:view==='room'&&k===act)&&!(reading&&innerWidth<=980);   // 全景只標正面，避免標籤重疊
+    el.classList.toggle('on',k===act);
+    const html=esc(L.faces[k].group)+(linkedFaces.has(k)&&k!==act?'<span class="dot" title="這一面有關聯的書"></span>':'');
+    if(el._html!==html){el.innerHTML=html;el._html=html}
+    place(el,p,vis);el.style.zIndex=k===act?2:1});
+  for(const {z,el} of zoneTags){const s=isles.get(z);const p=proj(s.label.getWorldPosition(V()));
+    el.classList.toggle('on',F.zone===z||hoverZone===z);place(el,p,view==='island'&&!tween&&(!reading||F.zone===z||!F.zone))}
+  place(isleTag,proj(islandCenter.clone().add(new THREE.Vector3(0,0.42,0))),view!=='island'&&!reading);
+  for(const {it,el} of epTags){const p=proj(it.obj.getWorldPosition(V()).add(new THREE.Vector3(0,0.065,0)));
+    const z=D.zoneOf(D.epNum(it.book));place(el,p,view==='island'&&!tween&&(F.zone===z||(!reading&&hoverZone===z)))}
+}
+
+/* --- 動畫迴圈 --- */
+const clock=new THREE.Clock();let visible=true;
+document.addEventListener('visibilitychange',()=>visible=!document.hidden);
+const ring=byName('station_ring');
 function frame(){
   requestAnimationFrame(frame);if(!visible)return;
   const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
-  if(tween){const u=Math.min(1,Math.max(0,(performance.now()-tween.t0)/1000/(tween.dur||1.3)));const k=ease(u);
+  if(tween){const u=Math.min(1,(performance.now()-tween.t0)/1000/tween.dur),k=ease(u);
     camera.position.lerpVectors(tween.from,tween.to,k);controls.target.lerpVectors(tween.fromT,tween.toT,k);if(u>=1)tween=null}
-  controls.update();
+  controls.update();applyInset();
+  // 書塔角度：拖曳中直接跟手；否則朝目標彈簧收斂
+  if(!T.drag&&T.target!==null){const d=T.target-T.angle;T.angle+=d*Math.min(1,dt*7);if(Math.abs(d)<0.0008){T.angle=T.target;T.target=null}}
+  pivot.rotation.y=T.angle;
+  const sel=F.book?items.get(F.book):null,selReady=sel&&T.target===null;
+  const focusBooks=new Set(F.books||[]);
   for(const it of items.values()){
-    const want=it===selected?1:it===hovered?.5:0;it.pull+=(want-it.pull)*Math.min(1,dt*10);
-    const g=highlighted.has(it.book.shortTitle)?.6+.4*Math.sin(t*5):0;it.glow+=(g-it.glow)*Math.min(1,dt*8);
-    it.obj.position.copy(it.obj.userData.home);
-    if(it.kind==='book'){it.obj.position.z+=it.pull*0.11;
-      const m=it.mats[0];m.emissive.setHex(0xffc27a);m.emissiveIntensity=it.glow*0.5+it.pull*0.08}
-    else{it.obj.position.y+=it.pull*0.02+Math.sin(t*2+epNum(it.book))*0.002;
-      for(const m of it.mats)if(m.userData.base>0)m.emissiveIntensity=m.userData.base*(1+it.pull*1.5)+it.glow*4}
+    const isSel=it===sel||(F.ep&&it.kind==='ep'&&D.epNum(it.book)===F.ep);
+    const want=isSel?(it.kind==='book'&&!selReady?0:1):it===hovered?0.55:0;
+    it.pull+=(want-it.pull)*Math.min(1,dt*9);
+    const linked=focusBooks.has(it.book.shortTitle)||(F.eps||[]).includes(D.epNum(it.book));
+    const g=hl.has(it.book.shortTitle)?0.7+0.3*Math.sin(t*5):linked?0.45+0.25*Math.sin(t*3):0;it.glow+=(g-it.glow)*Math.min(1,dt*8);
+    it.obj.position.copy(it.home);
+    if(it.kind==='book'){it.obj.position.addScaledVector(it.out,it.pull*0.085);const m=it.mats[0];m.emissive.setHex(0xffb35c);m.emissiveIntensity=it.glow*0.35+it.pull*(isSel?0.22:0.06)}
+    else{it.obj.position.y+=it.pull*0.018;for(const m of it.mats)if(m.userData.base>0)m.emissiveIntensity=m.userData.base*(1+it.pull*1.2)+it.glow*5}
   }
-  if(ring)ring.rotation.z=t*0.4;if(globe)globe.rotation.z=t*0.15;if(core)core.position.y=core.userData.y??(core.userData.y=core.position.y),core.position.y=core.userData.y+Math.sin(t*1.5)*0.006;
-  lamp.intensity=4.5+Math.sin(t*7)*0.03+Math.sin(t*13)*0.02;
+  for(const [z,s] of isles){
+    const focused=F.zone===z,dim=F.zone&&!focused;
+    const linked=(F.zones||[]).includes(z);
+    s.fade+=((dim?0.28:1)-s.fade)*Math.min(1,dt*6);s.scale+=((focused?1.22:hoverZone===z?1.08:1)-s.scale)*Math.min(1,dt*6);
+    s.link+=((linked?1:0)-s.link)*Math.min(1,dt*5);
+    s.obj.position.copy(s.home);s.obj.position.y+=Math.sin(t*0.9+s.i*1.3)*0.008+(focused?0.03:0);s.obj.scale.setScalar(s.scale);
+    for(const m of s.mats){m.opacity=s.fade;m.depthWrite=s.fade>0.9}
+    s.halo.material.opacity=s.link*(0.55+0.35*Math.sin(t*3));
+  }
+  holo.userData.beam.uniforms.t.value=t;
+  holo.userData.rings.forEach((r,i)=>r.rotation.y=t*(0.12+i*0.05)*(i%2?-1:1));
+  const pp=holo.userData.pts.geometry.attributes.position;for(let i=0;i<pp.count;i++){let y=pp.getY(i)+dt*0.05;if(y>0.6)y=0;pp.setY(i,y)}pp.needsUpdate=true;
+  if(ring)ring.rotation.z=t*0.5;
   renderer.render(scene,camera);
-  const w=innerWidth,h=innerHeight;
-  for(const l of labels){
-    const on=l.views.includes(view)&&!tween;
-    tmp.copy(l.pos).project(camera);const vis=on&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;
-    l.el.classList.toggle('show',vis);
-    if(vis){l.el.style.left=((tmp.x*.5+.5)*w)+'px';l.el.style.top=((-tmp.y*.5+.5)*h)+'px'}
-  }
+  layoutTags();layoutCallouts();
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
-  if(!tween){const p=viewPose(view);camera.position.copy(p.pos);controls.target.copy(p.target)}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);setInset(reading);if(!tween){const p=viewPose(view);camera.position.copy(p.pos);controls.target.copy(p.target)}});
 
-/* 開場：從高處緩緩降到全景 */
-const start=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/')[0]||'room';
-const first=VIEWS[start]?start:'room';
-fly(first,true);
-camera.position.add(new THREE.Vector3(0,1.6,3));
-tween={t0:performance.now()+300,dur:2.2,from:camera.position.clone(),fromT:controls.target.clone(),to:viewPose(first).pos,toT:viewPose(first).target};
-if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').textContent='拖曳旋轉・雙指縮放・點書本開啟筆記';
+/* --- 開場 --- */
+const [k0,a0]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
+const startView={tower:'tower',island:'island',zone:'island',chain:'island'}[k0]||(k0==='note'&&D.byFile[a0]?(D.isEp(D.byFile[a0])?'island':'tower'):'room');
+fly(startView,true);rotateToFace(k0==='tower'&&a0?((+a0%4)+4)%4:0,true);
+if(k0==='note'&&D.byFile[a0]&&!D.isEp(D.byFile[a0]))rotateToFace(D.face[D.byFile[a0].shortTitle]??0,true);
+const end=viewPose(startView);camera.position.add(new THREE.Vector3(0.8,0.9,1.6));
+tween={t0:performance.now()+250,dur:2.0,from:camera.position.clone(),fromT:controls.target.clone(),to:end.pos,toT:end.target};
+if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='左右滑動旋轉書塔・雙指縮放・點書或島嶼閱讀';
 frame();
 dispatchEvent(new HashChangeEvent('hashchange'));
-setTimeout(()=>loader.classList.add('done'),200);
+setTimeout(()=>loaderEl.classList.add('done'),250);
 }catch(err){fail(err)}
 </script>
 </body>
