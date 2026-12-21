@@ -194,6 +194,18 @@ mark.cur{background:#ff9d3b}
 .chain .stage{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:14px 10px}
 .chain .stage.hot{border-color:rgba(201,121,43,.5);background:var(--accent-soft)}
 .chain h3{margin:0;text-align:center;font-size:16px}
+.chain .sn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e3f6fb;color:#1f7f96;font-size:12px;font-style:normal;margin-right:6px;vertical-align:2px}
+.chain .shead{cursor:default;border-radius:10px;padding:2px 0 0}
+.chain .mix{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:-4px 6px 12px;gap:1px}
+.chain .mix i{display:block;cursor:pointer}
+.chain .stage.lit{border-color:rgba(51,191,224,.55);box-shadow:0 0 0 3px rgba(51,191,224,.15)}
+.bcard.lit,.icard.lit{background:#fff;box-shadow:0 0 0 2px var(--c,#33bfe0),0 6px 16px rgba(70,50,25,.12)}
+.chip.lit{box-shadow:0 0 0 2px var(--c)}
+.tag.stage{transform:translate(-50%,10px);font-size:12.5px;padding:3px 10px 3px 4px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.tag.stage::after,.tag.flow::after{display:none}
+.tag.stage i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e3f6fb;color:#1f7f96;font-style:normal;font-size:11px}
+.tag.stage.on{background:#fff;color:var(--ink);box-shadow:0 0 0 2px rgba(51,191,224,.45)}
+.tag.flow{transform:translate(8px,-50%);font-size:11.5px;padding:2px 8px;color:#1f7f96;font-weight:700;pointer-events:none!important}
 .chain .stage>p{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 12px}
 .chain .bcard{margin-bottom:8px;padding:9px 11px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -323,6 +335,7 @@ async function route(){
   const [kind,arg]=parse();const key=kind+'/'+arg;
   if(key!==current){history_.push(current);if(history_.length>30)history_.shift();current=key}
   const S=App.stage;
+  S?.setChain(kind==='chain',arg===''?-1:+arg);S?.hover(null);
   if(kind==='room'||kind==='tower'||kind==='island'){
     view=kind;setNav(kind);setReading(false);S?.fly(kind);S?.focus({});
     if(kind==='tower'&&arg!==''&&!isNaN(+arg))S?.rotateToFace(((+arg%4)+4)%4);
@@ -340,7 +353,7 @@ async function route(){
   if(kind==='zone'&&L.zones[arg]){view='island';setNav('island');S?.fly('island');
     S?.focus({zone:arg,books:booksLinkedTo({zone:arg}).map(l=>l.book)});return zoneDrawer(arg)}
   S?.focus({});
-  if(kind==='chain'){setNav('chain');view='island';S?.fly('island');return chainDrawer(+arg)}
+  if(kind==='chain'){setNav('chain');view='island';S?.fly('island');return chainDrawer(arg===''?-1:+arg)}
   if(kind==='suggestions'){setNav('suggestions');return noteDrawer('suggestions.md','後續建議')}
   setNav('list');return listDrawer();
 }
@@ -444,6 +457,23 @@ function wireArticle(){
   function jump(i){marks[idx]?.classList.remove('cur');idx=i;marks[i].classList.add('cur');marks[i].scrollIntoView({behavior:'smooth',block:'center'});count.textContent=`${i+1}/${marks.length}`}
   function wireSpyOnly(){spy.disconnect();art.querySelectorAll('h2').forEach(h=>spy.observe(h))}
 }
+/* ---- 抽屜 ↔ 3D 滑過互亮 ---- */
+let lastDH='';
+function drawerHover(e){
+  const el=e.target.closest?.('[data-hep],[data-hzone],[data-hstage]');
+  const h=!el?null:el.dataset.hep?{eps:[+el.dataset.hep]}:el.dataset.hzone?{zones:[el.dataset.hzone]}:{stage:+el.dataset.hstage,eps:L.chain[+el.dataset.hstage].eps};
+  const key=JSON.stringify(h);if(key===lastDH)return;lastDH=key;App.stage?.hover(h);
+  markLit(h?{ep:h.eps&&h.eps.length===1?h.eps[0]:null,zone:h.zones?.[0]}:null,el);
+  if(el?.dataset.hstage)el.closest('.stage')?.classList.add('lit');
+}
+function markLit(h,src){       // 卡片與欄位標示「目前被點亮」
+  const body=$('#dbody');body.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));
+  if(!h||(!h.ep&&!h.zone))return;
+  body.querySelectorAll(h.ep?`[data-hep="${h.ep}"]`:`[data-z="${CSS.escape(h.zone)}"],.chip[data-hzone="${CSS.escape(h.zone)}"]`).forEach(x=>{if(x!==src)x.classList.add('lit');x.closest('.stage')?.classList.add('lit')});
+}
+$('#dbody').addEventListener('mouseover',drawerHover);
+$('#dbody').addEventListener('mouseleave',()=>{lastDH='';App.stage?.hover(null);markLit(null)});
+App.onStageHover=h=>{if(document.body.classList.contains('reading'))markLit(h)};
 $('#dbody').addEventListener('scroll',e=>{const t=e.target,max=t.scrollHeight-t.clientHeight;$('#progress').style.width=(max>0?t.scrollTop/max*100:0)+'%'},{passive:true});
 const mdCache={};
 const getMd=f=>mdCache[f]??=fetch(f).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
@@ -532,15 +562,18 @@ async function zoneDrawer(z){
   const mds=await Promise.all(eps.map(e=>getMd(e.noteFile).catch(()=>'')));
   if(current!=='zone/'+z)return;
   $('#zins').innerHTML=eps.map((e,j)=>{const m=mds[j].match(/## 核心主題[^\n]*\n+([^\n]+)/);
-    return `<button class="icard" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><span class="n" style="background:${Z.color}">${j+1}</span><span><b>EP.${D.epNum(e)} ${esc(D.epName(e))}</b><p>${esc(clip(plain(m?m[1]:''),110))}</p></span></button>`}).join('');
+    return `<button class="icard" data-hep="${D.epNum(e)}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><span class="n" style="background:${Z.color}">${j+1}</span><span><b>EP.${D.epNum(e)} ${esc(D.epName(e))}</b><p>${esc(clip(plain(m?m[1]:''),110))}</p></span></button>`}).join('');
 }
 /* ---- 產業鏈、清單、建議 ---- */
+function stageMix(s){          // 欄位標題下的組成色條：這一段由哪些分區組成
+  const c={};s.eps.forEach(n=>{const z=D.zoneOf(n);c[z]=(c[z]||0)+1});
+  return `<div class="mix">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([z,v])=>`<i style="flex:${v};background:${L.zones[z].color}" data-hzone="${esc(z)}" title="${esc(z)} ${v} 集"></i>`).join('')}</div>`}
 function chainDrawer(hot){
   shell('《產經希引力》產業鏈 <span>// 材料 → 設備 → 零組件 → 系統 → 終端</span>',
-    `<p class="lead">44 集依供應鏈上下游排列，顏色對應科技島分區；點分區色塊可在島上定位。</p>
-    <div class="legend">${Object.entries(L.zones).map(([z,v])=>`<button class="chip" style="--c:${v.color}" onclick="App.go('zone/${encodeURIComponent(z)}')"><i></i>${esc(z)}</button>`).join('')}</div>
-    <div class="chain">${L.chain.map((s,i)=>`<div class="stage ${i===hot?'hot':''}" id="stage-${i}"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>`+s.eps.map(n=>{const e=D.ep(n),z=D.zoneOf(n);return e?
-      `<button class="bcard" style="--c:${L.zones[z].color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(z)}</small></button>`:''}).join('')+'</div>').join('')}</div>`);
+    `<p class="lead">44 集依供應鏈上下游排列，顏色對應科技島分區。左邊的旗標已從島上飛到同一條產業鏈軸上；滑過卡片、欄位或分區，島上對應的位置會一起亮起來。</p>
+    <div class="legend">${Object.entries(L.zones).map(([z,v])=>`<button class="chip" style="--c:${v.color}" data-hzone="${esc(z)}" onclick="App.go('zone/${encodeURIComponent(z)}')"><i></i>${esc(z)}</button>`).join('')}</div>
+    <div class="chain">${L.chain.map((s,i)=>`<div class="stage ${i===hot?'hot':''}" id="stage-${i}" data-stage="${i}"><div class="shead" data-hstage="${i}"><h3><i class="sn">${i+1}</i>${esc(s.name)}</h3><p>${esc(s.desc)}</p>${stageMix(s)}</div>`+s.eps.map(n=>{const e=D.ep(n),z=D.zoneOf(n);return e?
+      `<button class="bcard" style="--c:${L.zones[z].color}" data-hep="${n}" data-z="${esc(z)}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(z)}</small></button>`:''}).join('')+'</div>').join('')}</div>`);
   if(hot>=0)setTimeout(()=>document.getElementById('stage-'+hot)?.scrollIntoView({inline:'center',block:'nearest'}),60);
 }
 function listDrawer(){
@@ -548,7 +581,7 @@ function listDrawer(){
     L.faces.map((f,k)=>`<div class="sec-title">📚 書塔第 ${k+1} 面：${esc(f.group)}<small><a href="#/tower/${k}">在書塔上看</a></small></div><div class="bgrid" style="margin-bottom:22px">`+
       f.books.map(t=>{const b=D.byTitle[t];return b?`<button class="bcard" style="--c:${D.cover(t)}" onclick="App.go('note/${encodeURIComponent(b.noteFile)}')"><b>${esc(t)}</b><small>${esc(b.author)}・${esc(b.category)}・${b.noteLines} 行${linksOfBook(t).length?'・🏝 有關聯':''}</small></button>`:''}).join('')+'</div>').join('')+
     Object.entries(L.zones).map(([z,v])=>`<div class="sec-title">🏝 ${esc(z)}<small><a href="#/zone/${encodeURIComponent(z)}">在島上看</a></small></div><div class="bgrid" style="margin-bottom:22px">`+
-      v.eps.map(n=>{const e=D.ep(n);return e?`<button class="bcard" style="--c:${v.color}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(e.category)}・${e.noteLines} 行</small></button>`:''}).join('')+'</div>').join(''));
+      v.eps.map(n=>{const e=D.ep(n);return e?`<button class="bcard" style="--c:${v.color}" data-hep="${n}" data-z="${esc(z)}" onclick="App.go('note/${encodeURIComponent(e.noteFile)}')"><b>EP.${n} ${esc(D.epName(e))}</b><small>${esc(e.category)}・${e.noteLines} 行</small></button>`:''}).join('')+'</div>').join(''));
 }
 async function noteDrawer(f,title){
   shell(esc(title),'<div id="art-wrap"><div class="loading">讀取中…</div></div>');
@@ -685,7 +718,7 @@ const holo=new THREE.Group();scene.add(holo);
     fragmentShader:'varying vec2 vUv;uniform float t;void main(){float a=(1.-vUv.y)*.22*(.75+.25*sin(vUv.x*60.+t*2.));gl_FragColor=vec4(.35,.85,1.,a*(1.-vUv.y));}'});
   const beam=new THREE.Mesh(geo,mat);beam.position.copy(coreP);beam.renderOrder=2;holo.add(beam);holo.userData.beam=mat;
   const ringMat=new THREE.LineBasicMaterial({color:0x6fe0ff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
-  holo.userData.rings=[0.36,0.47,0.56].map((r,i)=>{const pts=new THREE.EllipseCurve(0,0,r,r*0.72).getPoints(120).map(p=>new THREE.Vector3(p.x,0,p.y));
+  holo.userData.rings=[0.2,0.25,0.3].map((r,i)=>{const pts=new THREE.EllipseCurve(0,0,r,r*0.72).getPoints(120).map(p=>new THREE.Vector3(p.x,0,p.y));
     const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),ringMat);l.position.copy(coreP).add(new THREE.Vector3(0,0.3+i*0.07,0));l.rotation.z=(i-1)*0.12;holo.add(l);return l});
   const n=160,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*7,r=Math.random()*0.42;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*0.6;pos[i*3+2]=Math.sin(a)*r}
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -698,22 +731,83 @@ const holo=new THREE.Group();scene.add(holo);
 }
 const islandCenter=coreP.clone().add(new THREE.Vector3(0,0.36,0));
 
+/* --- 產業鏈軸：科技島依上下游由左到右排列，與產業鏈抽屜的五欄同一個方向
+   - 每座島的橫向位置＝該分區各集所在階段的平均（例：封裝工廠區 3 集設備＋4 集零組件 → 1.57），
+     越下游越高；島下方的虛線落在產業鏈軸上，標出它在上下游的位置。
+   - 依上下游順序交錯放在前、後兩條走道；同一走道太近的島會左右推開一點（虛線仍落在真正的位置）。
+   - 只用 layout.json 的 chain 與 zones 資料，不另外推測島與島之間的關係。 --- */
+const NS=L.chain.length,MID=(NS-1)/2,SX=0.3,RISE=0.05;
+const UP=new THREE.Vector3(0,1,0),camH=new THREE.Vector3(-0.25,0,1).normalize();   // camH：水平朝鏡頭
+const axR=new THREE.Vector3().crossVectors(UP,camH).normalize();                        // 畫面右方＝下游
+const chainPt=(m,depth=0,dy=0)=>coreP.clone().addScaledVector(axR,(m-MID)*SX).addScaledVector(camH,depth).addScaledVector(UP,0.36+(m-MID)*RISE+dy);
+const TRACK={depth:0.34,dy:-0.2};
+const trackPt=m=>chainPt(m,TRACK.depth,TRACK.dy);
+const zoneMix={},zoneStage={};
+for(const z of isles.keys()){const c=Array(NS).fill(0);L.zones[z].eps.forEach(n=>{const k=D.stageOf(n);if(k>=0)c[k]++});
+  const tot=c.reduce((a,b)=>a+b,0);zoneMix[z]=c;zoneStage[z]=tot?c.reduce((a,v,k)=>a+v*k,0)/tot:MID}
+{
+  const LANES=[{d:0.13,dy:-0.03},{d:-0.13,dy:0.05}];
+  const order=[...isles.keys()].sort((a,b)=>zoneStage[a]-zoneStage[b]||L.zones[b].eps.length-L.zones[a].eps.length);
+  const R=z=>z==='光通訊港'?0.105:0.085;
+  LANES.forEach((ln,li)=>{const row=order.filter((_,i)=>i%2===li).map(z=>({z,m:zoneStage[z],r:R(z)}));
+    for(let it=0;it<40;it++)for(let i=1;i<row.length;i++){     // 同走道推開：維持左右順序，最小間距＝兩島半徑＋留白
+      const a=row[i-1],b=row[i],gap=(a.r+b.r+0.03)/SX-(b.m-a.m);if(gap>0){a.m-=gap/2;b.m+=gap/2}}
+    for(const {z,m} of row){const s=isles.get(z);s.lane=li;s.home.copy(s.obj.parent.worldToLocal(chainPt(m,ln.d,ln.dy)));s.obj.position.copy(s.home)}});
+  root.updateMatrixWorld(true);
+}
+const chainG=new THREE.Group();scene.add(chainG);
+const holoMat=o=>new THREE.MeshBasicMaterial({color:0x6fe0ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,...o});
+const trackCurve=new THREE.CatmullRomCurve3([-0.35,MID,NS-1+0.28].map(trackPt));
+const trackMat=holoMat({opacity:.55});
+chainG.add(new THREE.Mesh(new THREE.TubeGeometry(trackCurve,80,0.0022,6,false),trackMat));
+{ const tip=new THREE.Mesh(new THREE.ConeGeometry(0.011,0.03,12),trackMat);           // 箭頭：指向下游
+  tip.position.copy(trackCurve.getPoint(1));tip.quaternion.setFromUnitVectors(UP,trackCurve.getTangent(1));chainG.add(tip)}
+const stageNodes=L.chain.map((s,k)=>{const p=trackPt(k);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.02,0.027,40),holoMat({opacity:.5,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(p);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(0.007,12,8),holoMat({opacity:.9}));dot.position.copy(p);
+  chainG.add(ring,dot);return {ring,dot,glow:0,p}});
+const flow=(()=>{const n=56,pos=new Float32Array(n*3),u=Float32Array.from({length:n},(_,i)=>i/n+Math.random()*0.01);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const m=new THREE.PointsMaterial({color:0xaef3ff,size:0.009,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false});
+  const pts=new THREE.Points(g,m);chainG.add(pts);return {u,pos,g,m}})();
+for(const [z,s] of isles){                    // 每座島垂下一條虛線，落在它在產業鏈軸上的位置
+  const top=s.obj.parent.localToWorld(s.home.clone()).add(new THREE.Vector3(0,z==='太空站'?-0.03:-0.11,0)),foot=trackPt(zoneStage[z]);
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([top,foot]),new THREE.LineDashedMaterial({color:L.zones[z].color,dashSize:0.008,gapSize:0.007,transparent:true,opacity:.6,depthWrite:false}));
+  ln.computeLineDistances();chainG.add(ln);
+  const ft=new THREE.Mesh(new THREE.SphereGeometry(0.006,10,8),new THREE.MeshBasicMaterial({color:L.zones[z].color,transparent:true}));ft.position.copy(foot);chainG.add(ft);
+  s.drop={ln,ft}}
+
+/* --- 產業鏈模式：44 支集數旗標離開島嶼，在軸上排成五欄（與抽屜同順序，由上往下讀） --- */
+const CH={on:false,hot:-1,u:0};
+{ const COLS=3,DXc=0.052,DYc=0.05;let idx=0;const total=L.chain.reduce((a,s)=>a+s.eps.length,0);
+  L.chain.forEach((s,k)=>{const rows=Math.ceil(s.eps.length/COLS);
+    s.eps.forEach((n,j)=>{const it=[...items.values()].find(i=>i.kind==='ep'&&D.epNum(i.book)===n);if(!it)return;
+      const r=Math.floor(j/COLS),c=j%COLS,inRow=Math.min(COLS,s.eps.length-r*COLS);
+      it.slot=trackPt(k).addScaledVector(UP,0.045+(rows-1-r)*DYc).addScaledVector(axR,(c-(inRow-1)/2)*DXc);
+      it.stage=k;it.stg=idx++/total;it.morph=0})});
+}
+const linkLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+scene.add(linkLine);          // 產業鏈模式下滑過某集：從它在欄位的位置連回原本的島
+let DH=null;                   // 抽屜端的滑過：{eps:Set,zones:Set,stage}
+
 /* --- 視角（依畫面比例與抽屜佔位調整距離） --- */
 const VIEWS={
   room:{target:new THREE.Vector3(0.45,0.95,-0.75),dir:new THREE.Vector3(-0.05,0.22,1),w:6.2,h:3.0},
   tower:{target:towerPos.clone().add(new THREE.Vector3(0,0.98,0)),dir:new THREE.Vector3(0.28,0.16,1),w:2.3,h:2.05},
-  island:{target:islandCenter.clone(),dir:new THREE.Vector3(-0.25,0.5,1),w:1.45,h:1.0},
+  island:{target:islandCenter.clone(),dir:new THREE.Vector3(-0.25,0.5,1),w:1.75,h:0.95},
+  chain:{target:trackPt(MID).addScaledVector(UP,0.24),dir:new THREE.Vector3(-0.15,0.3,1),w:1.4,h:0.66},
 };
 let F={};const hl=new Set();
 let view='room',tween=null,inset={x:0,y:0},insetT={x:0,y:0},reading=false;
 function freeAspect(){return (innerWidth-Math.abs(insetT.x)*2)/(innerHeight-Math.abs(insetT.y)*2)}
 function viewPose(name){
   let v=VIEWS[name];
-  if(name==='island'&&F.zone&&isles.get(F.zone)){const s=isles.get(F.zone);   // 聚焦分區：鏡頭對準那座島
+  if(name==='island'&&CH.on)v=VIEWS.chain;                     // 產業鏈模式：鏡頭對準五欄
+  else if(name==='island'&&F.zone&&isles.get(F.zone)){const s=isles.get(F.zone);   // 聚焦分區：鏡頭對準那座島
     v={...v,target:s.obj.parent.localToWorld(s.home.clone()).add(new THREE.Vector3(0,0.05,0)),w:0.8,h:0.62}}
   const fov=THREE.MathUtils.degToRad(camera.fov/2),asp=Math.max(0.35,freeAspect());
   const fh=(innerHeight-Math.abs(insetT.y)*2)/innerHeight;     // 底部抽屜佔掉的高度比例
-  const w=innerWidth<=980&&asp<1?v.w*(name==='room'?0.78:0.6):v.w;   // 只有直式手機才允許左右裁切
+  const w=innerWidth<=980&&asp<1?v.w*(name==='room'?0.78:v===VIEWS[name]||v===VIEWS.chain?0.88:0.6):v.w;   // 只有直式手機才允許左右裁切
   const d=Math.max(v.h/2/Math.tan(fov)/fh,w/2/(Math.tan(fov)*asp)/fh)*1.05;
   return {pos:v.target.clone().add(v.dir.clone().normalize().multiplyScalar(d)),target:v.target.clone()};
 }
@@ -794,8 +888,12 @@ cv.addEventListener('pointermove',e=>{
     T.angle+=dx*0.009;T.vel=dx*0.009/Math.max(8,now-T.drag.t)*1000;T.drag.last=e.clientX;T.drag.t=now;hovered=null;setTip(null);return}
   if(e.pointerType==='touch')return;
   const h=pick(e);hovered=h?.item||null;hoverZone=h?.zone||(h?.item?.kind==="ep"?D.zoneOf(D.epNum(h.item.book)):null);
-  cv.style.cursor=h?(h.tower&&!h.item?'grab':'pointer'):'';setTip(h,e);
+  cv.style.cursor=h?(h.tower&&!h.item?'grab':'pointer'):'';setTip(h,e);tellHover();
 });
+let lastHK='';
+function tellHover(){          // 3D 端滑過 → 抽屜裡對應的卡片與欄位一起亮
+  const ep=hovered?.kind==='ep'?D.epNum(hovered.book):null,zone=ep?null:hoverZone,key=ep+'|'+zone;
+  if(key!==lastHK){lastHK=key;App.onStageHover?.({ep,zone})}}
 function endDrag(){if(!T.drag)return;T.drag=null;controls.enabled=true;
   const proj=T.angle+THREE.MathUtils.clamp(T.vel,-6,6)*0.22;      // 慣性：往甩動方向多轉一點再吸附
   const k=nearestFace(proj);T.goalFace=k;T.target=T.angle+wrapPi(faceAngle(k)-T.angle);}
@@ -809,7 +907,7 @@ cv.addEventListener('pointerup',e=>{
   if(h.tower&&view!=='tower'&&!reading)return App.go('tower');
 });
 cv.addEventListener('pointercancel',()=>{down=null;endDrag()});
-cv.addEventListener('pointerleave',()=>{hovered=null;hoverZone=null;setTip(null)});
+cv.addEventListener('pointerleave',()=>{hovered=null;hoverZone=null;setTip(null);tellHover()});
 addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||document.body.classList.contains('reading'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();
@@ -820,7 +918,7 @@ function setTip(h,e){
   let html='';
   if(h.item?.kind==='book'){const b=h.item.book;html=`<b>${esc(b.shortTitle)}</b>${esc(b.author)}<br><small>${esc(b.category)}・筆記 ${b.noteLines} 行</small>`}
   else if(h.item){const b=h.item.book,n=D.epNum(b);html=`<b>EP.${n} ${esc(D.epName(b))}</b><small>${esc(D.zoneOf(n))}・筆記 ${b.noteLines} 行</small>`}
-  else if(h.zone)html=`<b>${esc(h.zone)}</b><small>${L.zones[h.zone].eps.length} 集・點擊展開分區</small>`;
+  else if(h.zone)html=`<b>${esc(h.zone)}</b><small>${zoneMix[h.zone].map((c,k)=>c?L.chain[k].name+' '+c:'').filter(Boolean).join('・')}・點擊展開分區</small>`;
   else html='<b>科技島</b><small>EP.189–234 共 44 集・點擊靠近</small>';
   tip.innerHTML=html;tip.classList.add('show');tip.style.left=Math.min(e.clientX+16,innerWidth-310)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-90)+'px';
 }
@@ -834,6 +932,9 @@ App.stage={
     if(F.books?.length&&view==='tower'){}             // 在島上時不主動轉書塔；標籤藍點提示所在面
   },
   highlight(list){hl.clear();list.forEach(t=>hl.add(t))},
+  setChain(on,hot=-1){CH.on=!!on;CH.hot=on?hot:-1},
+  hover(h){DH=h?{eps:new Set(h.eps||[]),zones:new Set(h.zones||[]),stage:h.stage??-1}:null;
+    if(DH)(h.eps||[]).forEach(n=>DH.zones.add(D.zoneOf(n)))},
   screenOf(title){const it=items.get(title);if(!it)return null;const v=it.kind==='ep'?it.obj.children.find(c=>c.material===HIDDEN).getWorldPosition(V()):it.obj.getWorldPosition(V());v.project(camera);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight]},
   faceState:()=>({angle:T.angle,active:activeFace(),goal:T.goalFace,dragging:!!T.drag}),
 };
@@ -844,6 +945,8 @@ const faceTags=L.faces.map((f,k)=>mk('face',esc(f.group),()=>{rotateToFace(k);if
 const zoneTags=[...isles.keys()].map(z=>({z,el:mk('zone',`${esc(z)}・${L.zones[z].eps.length} 集`,()=>App.go('zone/'+encodeURIComponent(z)))}));
 zoneTags.forEach(t=>t.el.style.setProperty('--c',L.zones[t.z].color));
 const isleTag=mk('isle','科技島',()=>App.go('island'));
+const stageTags=L.chain.map((s,k)=>mk('stage',`<i>${k+1}</i>${esc(s.name)}`,()=>App.go('chain/'+k)));
+const flowTag=mk('flow','上游 → 下游',null);
 const epTags=[...items.values()].filter(i=>i.kind==='ep').map(it=>({it,el:mk('ep','EP.'+D.epNum(it.book),()=>App.go('note/'+encodeURIComponent(it.book.noteFile)))}));
 const callouts=[...items.values()].filter(i=>i.kind==='book').map(it=>{
   const el=document.createElement('div');el.className='callout glass';const b=it.book;
@@ -888,10 +991,15 @@ function layoutTags(){
     if(el._html!==html){el.innerHTML=html;el._html=html}
     place(el,p,vis);el.style.zIndex=k===act?2:1});
   for(const {z,el} of zoneTags){const s=isles.get(z);const p=proj(s.label.getWorldPosition(V()));
-    el.classList.toggle('on',F.zone===z||hoverZone===z);place(el,p,view==='island'&&!tween&&(!reading||F.zone===z||!F.zone))}
+    el.classList.toggle('on',F.zone===z||hoverZone===z||!!DH?.zones.has(z));
+    place(el,p,view==='island'&&!tween&&(CH.on||CH.u>0?(hoverZone===z||!!DH?.zones.has(z)):(!reading||F.zone===z||!F.zone)))}
   place(isleTag,proj(islandCenter.clone().add(new THREE.Vector3(0,0.42,0))),view!=='island'&&!reading);
+  const showStages=view==='island'&&!tween&&!(reading&&innerWidth<=980&&!CH.on);
+  stageTags.forEach((el,k)=>{el.classList.toggle('on',stageNodes[k].glow>0.5||CH.hot===k);place(el,proj(stageNodes[k].p),showStages)});
+  place(flowTag,proj(trackCurve.getPoint(1)),showStages&&!reading);
   for(const {it,el} of epTags){const p=proj(it.obj.getWorldPosition(V()).add(new THREE.Vector3(0,0.065,0)));
-    const z=D.zoneOf(D.epNum(it.book));place(el,p,view==='island'&&!tween&&(F.zone===z||(!reading&&hoverZone===z)))}
+    const n=D.epNum(it.book),z=D.zoneOf(n);
+    place(el,p,view==='island'&&!tween&&(CH.on||it.morph>0.05?(hovered===it||!!DH?.eps.has(n)):(F.zone===z||(!reading&&hoverZone===z))))}
 }
 
 /* --- 動畫迴圈 --- */
@@ -909,22 +1017,51 @@ function frame(){
   pivot.rotation.y=T.angle;
   const sel=F.book?items.get(F.book):null,selReady=sel&&T.target===null;
   const focusBooks=new Set(F.books||[]);
+  CH.u=THREE.MathUtils.clamp(CH.u+(CH.on?dt:-dt)/1.3,0,1);
+  let linkIt=null;
   for(const it of items.values()){
     const isSel=it===sel||(F.ep&&it.kind==='ep'&&D.epNum(it.book)===F.ep);
     const want=isSel?(it.kind==='book'&&!selReady?0:1):it===hovered?0.55:0;
     it.pull+=(want-it.pull)*Math.min(1,dt*9);
     const linked=focusBooks.has(it.book.shortTitle)||(F.eps||[]).includes(D.epNum(it.book));
-    const g=hl.has(it.book.shortTitle)?0.7+0.3*Math.sin(t*5):linked?0.45+0.25*Math.sin(t*3):0;it.glow+=(g-it.glow)*Math.min(1,dt*8);
+    const dh=it.kind==='ep'&&!!DH&&(DH.eps.has(D.epNum(it.book))||(!DH.eps.size&&DH.zones.has(D.zoneOf(D.epNum(it.book)))));
+    const g=hl.has(it.book.shortTitle)||dh?0.7+0.3*Math.sin(t*5):linked?0.45+0.25*Math.sin(t*3):0;it.glow+=(g-it.glow)*Math.min(1,dt*8);
     it.obj.position.copy(it.home);
     if(it.kind==='book'){it.obj.position.addScaledVector(it.out,it.pull*0.085);const m=it.mats[0];m.emissive.setHex(0xffb35c);m.emissiveIntensity=it.glow*0.35+it.pull*(isSel?0.22:0.06)}
-    else{it.obj.position.y+=it.pull*0.018;for(const m of it.mats)if(m.userData.base>0)m.emissiveIntensity=m.userData.base*(1+it.pull*1.2)+it.glow*5}
+    else{it.obj.position.y+=it.pull*0.018;for(const m of it.mats)if(m.userData.base>0)m.emissiveIntensity=m.userData.base*(1+it.pull*1.2)+it.glow*5;
+      if(it.slot){   // 產業鏈模式：依序飛到欄位，飛行路徑往上拱
+        it.morph=ease(THREE.MathUtils.clamp(CH.u*1.6-it.stg*0.6,0,1));
+        if(it.morph>0){const par=it.obj.parent,from=par.localToWorld(it.obj.position.clone());
+          const to=it.slot.clone().addScaledVector(UP,it.pull*0.018);
+          const w=from.lerp(to,it.morph).addScaledVector(UP,Math.sin(Math.PI*it.morph)*0.09);
+          it.obj.position.copy(par.worldToLocal(w));
+          const sc=1/par.scale.x;it.obj.scale.setScalar(sc*(1+it.morph*0.6))}
+        else it.obj.scale.setScalar(1);
+        if(it.morph>0.5&&(it===hovered||dh))linkIt=it}}
   }
+  if(linkIt){const s=isles.get(D.zoneOf(D.epNum(linkIt.book)));
+    linkLine.geometry.setFromPoints([linkIt.obj.getWorldPosition(V()).addScaledVector(UP,0.047),s.obj.getWorldPosition(V())]);
+    linkLine.material.color.set(L.zones[s.obj.userData.zone||s.obj.name.slice(5)]?.color||'#6fe0ff')}
+  linkLine.material.opacity+=((linkIt?0.85:0)-linkLine.material.opacity)*Math.min(1,dt*10);linkLine.visible=linkLine.material.opacity>0.02;
+  const stageW=Array(NS).fill(0);       // 階段節點亮度：滑過／聚焦的分區或集數落在哪幾段
+  const lit=(z,w)=>zoneMix[z].forEach((c,k)=>{if(c)stageW[k]=Math.max(stageW[k],w)});
+  if(hoverZone)lit(hoverZone,0.8);if(F.zone)lit(F.zone,0.7);
+  if(F.ep&&D.stageOf(F.ep)>=0)stageW[D.stageOf(F.ep)]=1;
+  if(DH){DH.zones.forEach(z=>lit(z,0.8));DH.eps.forEach(n=>{const k=D.stageOf(n);if(k>=0)stageW[k]=1});if(DH.stage>=0)stageW[DH.stage]=1}
+  if(CH.hot>=0)stageW[CH.hot]=Math.max(stageW[CH.hot],0.7);
+  stageNodes.forEach((nd,k)=>{nd.glow+=(stageW[k]-nd.glow)*Math.min(1,dt*8);
+    nd.ring.material.opacity=0.35+nd.glow*0.6;nd.ring.scale.setScalar(1+nd.glow*0.6+(nd.glow>0.5?0.08*Math.sin(t*4):0));nd.dot.material.opacity=0.6+nd.glow*0.4});
+  const busy=CH.on?1.8:1;for(let i=0;i<flow.u.length;i++){flow.u[i]=(flow.u[i]+dt*0.07*busy)%1;const q=trackCurve.getPoint(flow.u[i]);flow.pos.set([q.x,q.y,q.z],i*3)}
+  flow.g.attributes.position.needsUpdate=true;flow.m.opacity=CH.on?0.95:0.7;trackMat.opacity=CH.on?0.8:0.55;
   for(const [z,s] of isles){
-    const focused=F.zone===z,dim=F.zone&&!focused;
+    const focused=F.zone===z,dhOn=!!DH?.zones.size,dhHit=DH?.zones.has(z);
+    const dim=(F.zone&&!focused)||(dhOn&&!dhHit)||(CH.on&&!dhHit&&hoverZone!==z);
     const linked=(F.zones||[]).includes(z);
-    s.fade+=((dim?0.28:1)-s.fade)*Math.min(1,dt*6);s.scale+=((focused?1.22:hoverZone===z?1.08:1)-s.scale)*Math.min(1,dt*6);
+    s.fade+=((dim?(CH.on?0.35:0.28):1)-s.fade)*Math.min(1,dt*6);s.scale+=((focused?1.22:hoverZone===z||dhHit?1.08:1)-s.scale)*Math.min(1,dt*6);
+    s.drop.ln.material.opacity=0.6*s.fade*(1-CH.u);s.drop.ft.material.opacity=s.fade;
     s.link+=((linked?1:0)-s.link)*Math.min(1,dt*5);
-    s.obj.position.copy(s.home);s.obj.position.y+=Math.sin(t*0.9+s.i*1.3)*0.008+(focused?0.03:0);s.obj.scale.setScalar(s.scale);
+    const cu=ease(CH.u);       // 產業鏈模式：島縮小、往上浮，讓出前方給五欄旗標
+    s.obj.position.copy(s.home);s.obj.position.y+=Math.sin(t*0.9+s.i*1.3)*0.008+(focused?0.03:0)+cu*0.24;s.obj.scale.setScalar(s.scale*(1-cu*0.3));
     for(const m of s.mats){m.opacity=s.fade;m.depthWrite=s.fade>0.9}
     s.halo.material.opacity=s.link*(0.55+0.35*Math.sin(t*3));
   }
