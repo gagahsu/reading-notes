@@ -447,6 +447,8 @@ ZONE_COL = {z: v['color'] for z, v in LAYOUT_CFG['zones'].items()}
 HZ = DZ + 0.42           # 浮空島平均高度
 ring = [z for z in ['封裝工廠區', 'AI機櫃城市', '電源發電廠', '特化實驗室', '材料礦區', '散熱山脈', '軍工生技園', '太空站'] if z in ZONE_EPS]
 ring += [z for z in ZONE_EPS if z not in ring and z != '光通訊港']
+# 注意：網頁載入後會依 layout.json 的 chain 把各島重新排成「上游在左、下游在右」的產業鏈軸（index.html「產業鏈軸」一段），
+# 這裡的環形位置只影響 GLB 的初始位置與 Cycles 海報。
 LAYOUT = {'光通訊港': (0, 0, 0.05, 1.2)}
 for k, z in enumerate(ring):
     a = math.radians(100) + k * math.tau / len(ring)
