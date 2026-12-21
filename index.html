@@ -37,10 +37,7 @@ button{font-family:inherit;color:inherit}
 /* 頂部列 */
 #top{position:fixed;left:0;right:0;top:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:16px;padding:22px 28px;pointer-events:none;transition:opacity .35s,transform .35s}
 #top>*{pointer-events:auto}
-.brand{justify-self:start;border-radius:16px;padding:12px 22px}
-.brand h1{font-family:var(--serif);font-size:24px;margin:0;letter-spacing:.08em;font-weight:900}
-.brand .sub{font-size:13px;color:var(--ink2);margin-top:2px}
-nav#nav{display:flex;gap:4px;border-radius:999px;padding:6px;justify-self:center}
+nav#nav{display:flex;gap:4px;border-radius:999px;padding:6px;justify-self:center;grid-column:2}
 nav#nav button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s}
 nav#nav button:hover{background:rgba(255,255,255,.6)}
 nav#nav button.on{background:#fff;font-weight:700;box-shadow:0 2px 8px rgba(70,50,25,.12)}
@@ -62,8 +59,7 @@ body.reading #top>*{pointer-events:none}
 body.reading #back{opacity:1;transform:none;pointer-events:auto}
 @media(max-width:980px){
   #top{grid-template-columns:1fr;gap:10px;padding:12px}
-  .brand{padding:8px 14px}.brand h1{font-size:19px}.brand .sub{font-size:11.5px}
-  nav#nav{justify-self:stretch;overflow-x:auto;scrollbar-width:none}nav#nav::-webkit-scrollbar{display:none}
+  nav#nav{grid-column:auto;justify-self:stretch;overflow-x:auto;scrollbar-width:none}nav#nav::-webkit-scrollbar{display:none}
   nav#nav button{padding:7px 12px;font-size:14px}
   .search{justify-self:stretch;width:100%}
   #back{top:12px;left:12px;padding:8px 14px}
@@ -211,7 +207,6 @@ mark.cur{background:#ff9d3b}
 <div id="overlay"><svg id="lines"></svg></div>
 <div id="tip" class="glass"></div>
 <header id="top">
-  <div class="brand glass"><h1>深夜書房</h1><div class="sub" id="sub">讀書筆記</div></div>
   <nav id="nav" class="glass">
     <button data-go="room">全景</button><button data-go="tower">旋轉書塔</button><button data-go="island">科技島</button>
     <button data-go="chain">產業鏈</button><button data-go="suggestions">後續建議</button><button data-go="list">清單</button>
@@ -269,7 +264,7 @@ async function loadData(){
   L.faces.forEach((f,k)=>f.books.forEach(t=>{D.face[t]=k;D.coverIdx[t]=i++}));
   D.cover=t=>L.covers[D.coverIdx[t]%L.covers.length];
   const nb=books.filter(b=>!D.isEp(b)).length;
-  $('#sub').textContent=`${nb} 本書與影片・《產經希引力》${books.length-nb} 集・${meta.totalNoteLines.toLocaleString()} 行筆記`;
+  if($('#sub'))$('#sub').textContent=`${nb} 本書與影片・《產經希引力》${books.length-nb} 集・${meta.totalNoteLines.toLocaleString()} 行筆記`;
 }
 /* ---- 關聯查詢（雙向） ---- */
 function linksOfBook(title){return LINKS.filter(l=>l.book===title)}
@@ -350,6 +345,7 @@ async function route(){
   setNav('list');return listDrawer();
 }
 addEventListener('hashchange',route);
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 App.back=()=>go(view==='room'?'room':view);
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#results').classList.contains('show'))return hideResults();if(document.body.classList.contains('reading'))App.back()}
@@ -627,7 +623,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0xefe9e0);
 const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.02,60);
 const controls=new OrbitControls(camera,renderer.domElement);
-Object.assign(controls,{enableDamping:true,dampingFactor:0.08,maxPolarAngle:Math.PI*0.49,minDistance:0.35,maxDistance:9,zoomSpeed:0.8,rotateSpeed:0.6});
+Object.assign(controls,{enableDamping:true,dampingFactor:0.08,maxPolarAngle:Math.PI*0.49,minDistance:0.35,maxDistance:9,minAzimuthAngle:-Math.PI*0.4,maxAzimuthAngle:Math.PI*0.4,zoomSpeed:0.8,rotateSpeed:0.6});
 
 const gltf=await new GLTFLoader().loadAsync('assets/study.glb',e=>{if(e.total)lbar.style.width=(e.loaded/e.total*100)+'%'});
 await fontsReady;
@@ -733,6 +729,11 @@ function applyInset(){
   if(Math.abs(inset.x)<0.5&&Math.abs(inset.y)<0.5&&!insetT.x&&!insetT.y){camera.clearViewOffset();return}
   camera.setViewOffset(innerWidth,innerHeight,-inset.x,-inset.y,innerWidth,innerHeight);
 }
+// 鏡頭不能穿出房間：左右牆、後牆、天花板內側（前方是開放的觀景面）
+const ROOM={x0:-3.2,x1:3.3,z0:-2.6,y0:0.12,y1:2.95};
+function keepInRoom(){const p=camera.position;
+  const z1=Math.max(3.1,viewPose('room').pos.z+0.05);   // 前方只能退到全景視角的位置
+  p.x=THREE.MathUtils.clamp(p.x,ROOM.x0,ROOM.x1);p.z=THREE.MathUtils.clamp(p.z,ROOM.z0,z1);p.y=THREE.MathUtils.clamp(p.y,ROOM.y0,ROOM.y1)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
 /* --- 旋轉書塔 --- */
@@ -820,7 +821,7 @@ function setTip(h,e){
   if(h.item?.kind==='book'){const b=h.item.book;html=`<b>${esc(b.shortTitle)}</b>${esc(b.author)}<br><small>${esc(b.category)}・筆記 ${b.noteLines} 行</small>`}
   else if(h.item){const b=h.item.book,n=D.epNum(b);html=`<b>EP.${n} ${esc(D.epName(b))}</b><small>${esc(D.zoneOf(n))}・筆記 ${b.noteLines} 行</small>`}
   else if(h.zone)html=`<b>${esc(h.zone)}</b><small>${L.zones[h.zone].eps.length} 集・點擊展開分區</small>`;
-  else html='<b>產經希引力・科技島</b><small>EP.189–234 共 44 集・點擊靠近</small>';
+  else html='<b>科技島</b><small>EP.189–234 共 44 集・點擊靠近</small>';
   tip.innerHTML=html;tip.classList.add('show');tip.style.left=Math.min(e.clientX+16,innerWidth-310)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-90)+'px';
 }
 
@@ -842,7 +843,7 @@ function mk(cls,html,onclick){const el=document.createElement('div');el.classNam
 const faceTags=L.faces.map((f,k)=>mk('face',esc(f.group),()=>{rotateToFace(k);if(view!=='tower'&&!reading)App.go('tower')}));
 const zoneTags=[...isles.keys()].map(z=>({z,el:mk('zone',`${esc(z)}・${L.zones[z].eps.length} 集`,()=>App.go('zone/'+encodeURIComponent(z)))}));
 zoneTags.forEach(t=>t.el.style.setProperty('--c',L.zones[t.z].color));
-const isleTag=mk('isle','產經希引力・科技島',()=>App.go('island'));
+const isleTag=mk('isle','科技島',()=>App.go('island'));
 const epTags=[...items.values()].filter(i=>i.kind==='ep').map(it=>({it,el:mk('ep','EP.'+D.epNum(it.book),()=>App.go('note/'+encodeURIComponent(it.book.noteFile)))}));
 const callouts=[...items.values()].filter(i=>i.kind==='book').map(it=>{
   const el=document.createElement('div');el.className='callout glass';const b=it.book;
@@ -902,7 +903,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
   if(tween){const u=Math.min(1,(performance.now()-tween.t0)/1000/tween.dur),k=ease(u);
     camera.position.lerpVectors(tween.from,tween.to,k);controls.target.lerpVectors(tween.fromT,tween.toT,k);if(u>=1)tween=null}
-  controls.update();applyInset();
+  controls.update();keepInRoom();applyInset();
   // 書塔角度：拖曳中直接跟手；否則朝目標彈簧收斂
   if(!T.drag&&T.target!==null){const d=T.target-T.angle;T.angle+=d*Math.min(1,dt*7);if(Math.abs(d)<0.0008){T.angle=T.target;T.target=null}}
   pivot.rotation.y=T.angle;
