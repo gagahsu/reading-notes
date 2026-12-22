@@ -1,7 +1,7 @@
 {
-  "exportedAt": "2026-12-21",
-  "bookCount": 63,
-  "totalNoteLines": 11147,
+  "exportedAt": "2026-12-22",
+  "bookCount": 64,
+  "totalNoteLines": 11625,
   "books": [
     {
       "shortTitle": "活用技術分析寶典",
@@ -632,6 +632,16 @@
       "source": "《產經希引力》EP.189–234 共 44 集逐集筆記彙整（後續建議 45–51）",
       "noteLines": 522,
       "noteFile": "notes/產經希引力供應鏈總地圖-45-51.md"
+    },
+    {
+      "shortTitle": "AI Agent 自學網 L0／L1",
+      "title": "AI Agent 自學網 L0／L1 免費教材（L0 十堂完整、L1 目錄）",
+      "author": "陳盟升（Darks）",
+      "category": "AI・自動化",
+      "completedDate": "2026-12-22",
+      "source": "AI Agent 自學網 agentschool.lifecheatslab.com（L0 免登入、L1 需 Google 登入未讀）",
+      "noteLines": 478,
+      "noteFile": "notes/AI-Agent自學網-L0L1免費教材筆記.md"
     }
   ]
 }
