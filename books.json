@@ -1,7 +1,7 @@
 {
-  "exportedAt": "2026-12-23",
-  "bookCount": 64,
-  "totalNoteLines": 11625,
+  "exportedAt": "2026-12-25",
+  "bookCount": 65,
+  "totalNoteLines": 11721,
   "books": [
     {
       "shortTitle": "活用技術分析寶典",
@@ -642,6 +642,16 @@
       "source": "AI Agent 自學網 agentschool.lifecheatslab.com（L0 免登入、L1 需 Google 登入未讀）",
       "noteLines": 478,
       "noteFile": "notes/AI-Agent自學網-L0L1免費教材筆記.md"
+    },
+    {
+      "shortTitle": "EP.189 2026 投資大預言年終驗證",
+      "title": "《產經希引力》EP.189「2026 投資大預言 Part.3」年終驗證",
+      "author": "財經希引力（劉姸希）・Muse 查證整理",
+      "category": "產業・查證與驗證",
+      "completedDate": "2026-12-25",
+      "source": "《產經希引力》EP.189 預言清單對照 2026 年實際股價（至 12/24 收盤）與財報（前三季／前 11 月）（後續建議 63）",
+      "noteLines": 96,
+      "noteFile": "notes/EP189-2026投資大預言年終驗證.md"
     }
   ]
 }
