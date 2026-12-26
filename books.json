@@ -1,7 +1,7 @@
 {
-  "exportedAt": "2026-12-25",
-  "bookCount": 65,
-  "totalNoteLines": 11721,
+  "exportedAt": "2026-12-26",
+  "bookCount": 66,
+  "totalNoteLines": 11784,
   "books": [
     {
       "shortTitle": "活用技術分析寶典",
@@ -182,6 +182,16 @@
       "source": "YouTube 影片（2026-12-20 發布）https://www.youtube.com/watch?v=NNoVA-SJcPQ",
       "noteLines": 118,
       "noteFile": "notes/Google-Lyria-4完整攻略-影片筆記.md"
+    },
+    {
+      "shortTitle": "《產經希引力》EP.235 CoWoS與矽中介層矽電容矽光子",
+      "title": "《產經希引力》EP.235 CoWoS與矽中介層矽電容矽光子",
+      "author": "財經希引力（劉姸希）",
+      "category": "產業・先進封裝與載板",
+      "completedDate": "2026-12-26",
+      "source": "YouTube 財經希引力《產經希引力》EP.235（2026-12-25）https://www.youtube.com/watch?v=nf9sTIGyMlI",
+      "noteLines": 63,
+      "noteFile": "notes/EP235-CoWoS與矽中介層矽電容矽光子-筆記.md"
     },
     {
       "shortTitle": "《產經希引力》EP.234 太空散熱",
