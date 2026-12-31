@@ -1,7 +1,7 @@
 {
-  "exportedAt": "2026-12-26",
-  "bookCount": 66,
-  "totalNoteLines": 11784,
+  "exportedAt": "2026-12-31",
+  "bookCount": 69,
+  "totalNoteLines": 12167,
   "books": [
     {
       "shortTitle": "活用技術分析寶典",
@@ -662,6 +662,36 @@
       "source": "《產經希引力》EP.189 預言清單對照 2026 年實際股價（至 12/24 收盤）與財報（前三季／前 11 月）（後續建議 63）",
       "noteLines": 96,
       "noteFile": "notes/EP189-2026投資大預言年終驗證.md"
+    },
+    {
+      "shortTitle": "台指期籌碼",
+      "title": "台指期籌碼：頂級分析師教你 十步打敗大盤！",
+      "author": "賴冠吉",
+      "category": "投資・籌碼分析",
+      "completedDate": "2026-12-31",
+      "source": "臺南市立圖書館 HyRead 文化部計次服務借閱（id=183667，2026-12-31 借閱，到期 2027-01-14）",
+      "noteLines": 121,
+      "noteFile": "notes/台指期籌碼-逐章筆記.md"
+    },
+    {
+      "shortTitle": "操盤手都在用的籌碼K線",
+      "title": "操盤手都在用的籌碼K線 教你挑對飆股年賺50%",
+      "author": "施孝承",
+      "category": "投資・籌碼分析",
+      "completedDate": "2026-12-31",
+      "source": "臺南市立圖書館 HyRead 線上閱讀（id=104101，未借閱、未消耗計次額度）",
+      "noteLines": 132,
+      "noteFile": "notes/操盤手都在用的籌碼K線-逐章筆記.md"
+    },
+    {
+      "shortTitle": "籌碼細節",
+      "title": "籌碼細節",
+      "author": "方天龍",
+      "category": "投資・籌碼分析",
+      "completedDate": "2026-12-31",
+      "source": "臺南市立圖書館 HyRead 借閱（id=181825，2026-12-31 借閱，到期 2027-01-14）",
+      "noteLines": 130,
+      "noteFile": "notes/籌碼細節-逐章筆記.md"
     }
   ]
 }
